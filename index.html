@@ -117,6 +117,24 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .priv{margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
 .priv ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;max-width:72ch}
 .priv li b{font-weight:700}
+.grp{padding:18px 0 4px}
+.grp h3{margin:0}
+.risk{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.risk.r1{background:color-mix(in srgb,var(--grow) 18%,transparent);color:var(--grow)}
+.risk.r2{background:color-mix(in srgb,var(--spend) 18%,transparent);color:var(--spend)}
+.risk.r3{background:color-mix(in srgb,var(--earn) 18%,transparent);color:var(--earn)}
+.steps{margin:6px 0 0;padding-left:22px;display:grid;gap:10px}
+.steps b{display:block}
+.news{display:grid;gap:8px;margin-top:6px}
+.news a{display:block;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.news a:hover{border-color:var(--grow)}
+.news a b{display:block}
+.news a span{font-size:14px;color:var(--muted)}
+.file{display:block;padding:14px;border:2px dashed var(--line);border-radius:12px;text-align:center;font-weight:600;cursor:pointer}
+.file input{display:block;margin:8px auto 0;max-width:100%;min-height:0;border:0;padding:0;background:none}
+.prev{max-height:340px;overflow:auto;border-top:1px solid var(--line);margin-top:10px}
+.prev .row.skip{opacity:.5}
+.prev select{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -128,7 +146,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <div class="wrap">
     <div class="hbar">
       <div class="logo"><span class="dots"><i style="background:var(--earn)"></i><i style="background:var(--spend)"></i><i style="background:var(--grow)"></i></span>Earn Spend Grow</div>
-      <div class="streak" id="streak"></div>
+      <div class="streak" id="streak" hidden></div>
     </div>
     <nav role="tablist" id="nav">
       <button role="tab" data-v="today" aria-selected="true">Today</button>
@@ -140,7 +158,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </header>
 
 <main class="wrap">
-  <div class="trust" id="trust"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="9.5" rx="2.2" fill="currentColor"/><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="2" fill="none"/></svg><div><b>Private by design.</b> Everything you enter stays in this browser on this device. No sign-up, no account, and nothing is sent to us or anyone else. <button id="privLink">How it works</button></div></div>
   <!-- TODAY -->
   <section id="v-today">
     <div class="grid">
@@ -247,6 +264,27 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
         <div id="owed"></div>
       </div>
     </div>
+    <div class="card" style="margin-top:28px" id="impCard">
+      <h2>Import from your bank</h2>
+      <p class="sub">On your bank's website or app, find Download or Export transactions and save them as a CSV file. Choose that file here and the app sorts your spending into categories. The file is read on this device only and is never uploaded.</p>
+      <label class="file" for="csvIn">Choose a CSV file from your bank<input type="file" id="csvIn" accept=".csv,text/csv"></label>
+      <div id="impMap" hidden style="margin-top:16px">
+        <div class="r3">
+          <label>Date column<select id="mDate"></select></label>
+          <label>Description column<select id="mDesc"></select></label>
+          <label>Amount column<select id="mAmt"></select></label>
+        </div>
+        <div class="r3" style="margin-top:12px">
+          <label>Or: money out column<select id="mDebit"></select></label>
+          <label>Money in column<select id="mCredit"></select></label>
+          <label>In the amount column, purchases are<select id="mSign"><option value="neg">Negative (−12.50)</option><option value="pos">Positive (12.50)</option></select></label>
+        </div>
+        <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="mInc" style="width:22px;min-height:22px" checked> Also add deposits as money in</label>
+        <p class="hint" id="impSum" style="font-size:15px;color:var(--ink);font-weight:600;margin-top:12px"></p>
+        <div class="prev list" id="impPrev"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="impGo">Import</button><button class="btn ghost" id="impCancel">Cancel</button></div>
+      </div>
+    </div>
     <div style="margin-top:28px">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><h2>Recent spending</h2>
         <label style="flex-direction:row;display:flex;align-items:center;gap:8px">Save each week ($)<input id="wSave" type="number" min="0" step="1" style="width:7em"></label></div>
@@ -283,6 +321,30 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
         <h2>All lessons</h2>
         <p class="sub" id="libSum"></p>
         <div class="lib" id="lib"></div>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:28px">
+      <div class="card">
+        <h2>Ready to invest for real?</h2>
+        <p class="sub">What to know before putting in real money. This is general education, not advice on what to buy.</p>
+        <ol class="steps">
+          <li><b>Have an emergency fund first.</b>Only invest money you won't need for at least five years. Short-term money belongs in savings.</li>
+          <li><b>Under 18? A parent opens it with you.</b>You'll need a custodial account: a custodial brokerage account (UTMA/UGMA) or, if you have earned income from a job, a custodial Roth IRA. Most big brokerages offer both.</li>
+          <li><b>Got a job? Look at a Roth IRA.</b>You can put in up to what you earned that year (up to the yearly limit). It grows tax-free, and decades of growth matter more than the amount.</li>
+          <li><b>Compare before you pick a brokerage.</b>Look at account minimums, trading fees, fund expense ratios, and whether it offers fractional shares so you can start with a few dollars.</li>
+          <li><b>Start simple and automatic.</b>Many long-term investors begin with a broad index fund and add a set amount every payday. Practice that habit here first.</li>
+          <li><b>Skip the hype.</b>Anyone promising guaranteed returns, "flipping" your money, or a stock that can't lose is a red flag.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Money news</h2>
+        <p class="sub">A few minutes a day keeps you in the loop. These open on the publisher's site.</p>
+        <div class="news">
+          <a href="https://www.morningbrew.com" target="_blank" rel="noopener noreferrer"><b>Morning Brew</b><span>Free daily business news email, short and easy to read</span></a>
+          <a href="https://www.cnbc.com/markets/" target="_blank" rel="noopener noreferrer"><b>CNBC Markets</b><span>What the stock market is doing today</span></a>
+          <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer"><b>Yahoo Finance</b><span>Look up any stock or fund and its latest news</span></a>
+          <a href="https://www.npr.org/sections/money/" target="_blank" rel="noopener noreferrer"><b>NPR Planet Money</b><span>Stories and podcasts that explain how money and the economy work</span></a>
+        </div>
       </div>
     </div>
   </section>
@@ -364,13 +426,16 @@ const L=[
 ];
 
 const FUNDS=[
- {s:'TOTAL',n:'Total US Market Fund',mu:.0004,v:.010},
- {s:'SP500',n:'S&P 500 Index Fund',mu:.00042,v:.011},
- {s:'INTL',n:'International Fund',mu:.0003,v:.011},
- {s:'BOND',n:'Bond Fund',mu:.00012,v:.003},
- {s:'TECH',n:'Tech Growth Fund',mu:.0006,v:.019},
- {s:'MEGA',n:'Single stock: MegaCorp',mu:.0005,v:.028}
+ {s:'BOND',n:'Bond Fund',mu:.00012,v:.003,g:'steady'},
+ {s:'DIV',n:'Dividend Fund',mu:.0003,v:.008,g:'steady'},
+ {s:'TOTAL',n:'Total US Market Fund',mu:.0004,v:.010,g:'core'},
+ {s:'SP500',n:'S&P 500 Index Fund',mu:.00042,v:.011,g:'core'},
+ {s:'INTL',n:'International Fund',mu:.0003,v:.011,g:'core'},
+ {s:'TECH',n:'Tech Growth Fund',mu:.0006,v:.019,g:'risky'},
+ {s:'SMALL',n:'Small Company Fund',mu:.0005,v:.017,g:'risky'},
+ {s:'MEGA',n:'Single stock: MegaCorp',mu:.0005,v:.028,g:'risky'}
 ];
+const GROUPS=[['steady','Steady','Smaller ups and downs and slower growth. For money you might need sooner.','r1','Lower risk'],['core','Core','The whole market in one fund. Many long-term investors build around these.','r2','Medium risk'],['risky','High risk, high reward','Can grow fast and drop fast. Most people keep this to a small slice.','r3','Higher risk']];
 const PRICES={};
 const series=(f,upTo)=>{let a=PRICES[f.s];if(a&&a.length>upTo)return a;a=[100];let seed=[...f.s].reduce((x,c)=>x*31+c.charCodeAt(0),7)%2147483647||1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;for(let i=1;i<=upTo+1;i++){const z=(rnd()+rnd()+rnd()+rnd()-2)*1.73;a.push(Math.max(1,a[i-1]*(1+f.mu+f.v*z)))}PRICES[f.s]=a;return a};
 const price=(f,d)=>series(f,Math.max(0,d))[Math.max(0,d)];
@@ -490,7 +555,7 @@ const render=()=>{
   $('pfGain').textContent=`${pv.total-10000>=0?'Up':'Down'} ${fmt(Math.abs(pv.total-10000))} from $10,000`;
   $('pfCash').textContent=`${fmt(S.port.cash)} cash to invest`;
   const td=TD();
-  $('funds').innerHTML=FUNDS.map(f=>{const pr=price(f,td),ch=(pr/price(f,td-30)-1)*100,sh=S.port.hold[f.s]||0,val=sh*pr,basis=S.port.basis[f.s]||0;return `<div class="fund"><div><div class="nm" style="font-weight:600">${f.n}</div><div class="meta" style="font-size:13px;color:var(--muted)">${fmt(pr)} · <span class="${ch>=0?'pos':'neg'}">${ch>=0?'+':''}${ch.toFixed(1)}% in 30 days</span>${sh?` · you own ${fmt(val)} <span class="${val>=basis?'pos':'neg'}">(${val>=basis?'+':''}${fmt(val-basis)})</span>`:''}</div></div>${spark(f)}<div></div><div class="acts"><input type="number" min="1" step="1" placeholder="$ amount" id="amt-${f.s}" aria-label="Dollar amount for ${f.n}"><button class="btn sm" data-buy="${f.s}">Buy</button>${sh?`<button class="btn ghost sm" data-sell="${f.s}">Sell</button><button class="btn ghost sm" data-sellall="${f.s}">Sell all</button>`:''}</div></div>`}).join('');
+  $('funds').innerHTML=GROUPS.map(g=>`<div class="grp"><h3>${g[1]}</h3><p class="hint">${g[2]}</p></div>`+FUNDS.filter(f=>f.g===g[0]).map(f=>{const pr=price(f,td),ch=(pr/price(f,td-30)-1)*100,sh=S.port.hold[f.s]||0,val=sh*pr,basis=S.port.basis[f.s]||0;return `<div class="fund"><div><div class="nm" style="font-weight:600">${f.n}<span class="risk ${g[3]}">${g[4]}</span></div><div class="meta" style="font-size:13px;color:var(--muted)">${fmt(pr)} · <span class="${ch>=0?'pos':'neg'}">${ch>=0?'+':''}${ch.toFixed(1)}% in 30 days</span>${sh?` · you own ${fmt(val)} <span class="${val>=basis?'pos':'neg'}">(${val>=basis?'+':''}${fmt(val-basis)})</span>`:''}</div></div>${spark(f)}<div></div><div class="acts"><input type="number" min="1" step="1" placeholder="$ amount" id="amt-${f.s}" aria-label="Dollar amount for ${f.n}"><button class="btn sm" data-buy="${f.s}">Buy</button>${sh?`<button class="btn ghost sm" data-sell="${f.s}">Sell</button><button class="btn ghost sm" data-sellall="${f.s}">Sell all</button>`:''}</div></div>`}).join('')).join('');
   const dn=Object.keys(S.done).length;
   $('libSum').textContent=`${dn} of ${L.length} done. A new one unlocks every day; past ones stay open.`;
   $('lib').innerHTML=L.map((l,k)=>`<button data-open="${k}" class="${S.done[k]?'done':''} ${k===ti?'today':''}">${esc(l[0])}</button>`).join('');
@@ -537,7 +602,49 @@ $('undoBtn').onclick=()=>{if(!undo.length)return;S=JSON.parse(undo.pop());save()
 $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copied. Paste it somewhere safe.',false)}catch(e){$('bkIn').value=JSON.stringify(S);$('bkIn').select();toast('Copy the text in the box',false)}};
 $('bkRestore').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d.job)throw 0;snap();S=d;save();render();$('bkIn').value='';toast('Backup restored')}catch(e){toast('That backup could not be read',false)}};
 
-$('privLink').onclick=()=>$('privacy').scrollIntoView({behavior:'smooth'});
+
+const parseCSV=t=>{const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=c}row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows};
+const pDate=v=>{v=(v||'').trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)return (m[3].length===2?'20'+m[3]:m[3])+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');const d=new Date(v);return isNaN(d)?null:iso(d)};
+const pNum=v=>{v=String(v??'').trim();if(!v)return NaN;const neg=/^\(.*\)$/.test(v)||/^-/.test(v)||/-$/.test(v)||/^\$-/.test(v);const n=parseFloat(v.replace(/[^0-9.]/g,''));return isNaN(n)?NaN:(neg?-n:n)};
+const RULES=[['Food',/chipotle|mcdonald|starbucks|dunkin|wawa|chick-?fil|taco bell|wendy|burger|pizza|doordash|grubhub|uber ?eats|subway|panera|restaurant|cafe|coffee|grocer|shoprite|stop & shop|trader joe|whole foods|aldi|kroger|publix|7-eleven|quick ?chek|sweetgreen|bubble|boba|cava|five guys|popeyes|kfc|domino/i],['Subscriptions',/netflix|spotify|hulu|disney|apple\.com|itunes|youtube|prime video|amazon prime|xbox|playstation|nintendo|max\.com|hbo|paramount|peacock|icloud|patreon|crunchyroll|openai|chatgpt|claude/i],['Gas & rides',/shell|exxon|mobil|\bbp\b|sunoco|chevron|citgo|speedway|\bgas\b|fuel|\buber\b|lyft|nj transit|mta|parking|toll|e-?zpass/i],['Going out',/amc|regal|cinema|movie|bowling|ticketmaster|stubhub|eventbrite|arcade|topgolf|dave & buster|fandango/i],['Shopping',/amazon|amzn|target|walmart|best buy|nike|adidas|zara|h&m|shein|uniqlo|old navy|\bgap\b|macy|tj ?maxx|marshalls|ulta|sephora|etsy|ebay|temu|five below/i],['School',/bookstore|chegg|pearson|staples|office depot|tuition|college|university/i],['Gifts',/gift|hallmark|flowers/i]];
+const SKIP=/payment thank you|autopay|transfer (to|from)|online transfer|credit card payment|interest charge reversal/i;
+const guessCat=d=>{for(const[c,r]of RULES)if(r.test(d))return c;return 'Other'};
+let IMP=null;
+const colOpts=(hdr,sel,none)=>(none?'<option value="-1">None</option>':'')+hdr.map((h,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(h||'Column '+(i+1))}</option>`).join('');
+const findCol=(hdr,re)=>hdr.findIndex(h=>re.test(h));
+$('csvIn').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{
+  let rows=parseCSV(String(r.result));if(rows.length<2){toast('That file looks empty',false);return}
+  const first=rows[0],hasHdr=first.some(c=>/[a-z]/i.test(c)&&!pDate(c)&&isNaN(pNum(c)));
+  const hdr=hasHdr?first.map(h=>h.trim()):first.map((_,i)=>'Column '+(i+1));
+  const body=hasHdr?rows.slice(1):rows;
+  let dI=findCol(hdr,/trans.*date|post.*date|^date/i);if(dI<0)dI=body[0].findIndex(c=>pDate(c));
+  let sI=[/desc/i,/payee|merchant/i,/name/i,/memo/i,/details/i].map(re=>findCol(hdr,re)).find(i=>i>=0)??-1;if(sI<0)sI=body[0].findIndex(c=>/[a-z]{3}/i.test(c)&&!pDate(c));
+  const aI=findCol(hdr,/^amount|amount$/i),dbI=findCol(hdr,/debit|withdraw|money out/i),crI=findCol(hdr,/credit|deposit|money in/i);
+  IMP={hdr,body,cats:{}};
+  $('mDate').innerHTML=colOpts(hdr,Math.max(0,dI));$('mDesc').innerHTML=colOpts(hdr,Math.max(0,sI));
+  $('mAmt').innerHTML=colOpts(hdr,aI,true);$('mDebit').innerHTML=colOpts(hdr,aI>=0?-1:dbI,true);$('mCredit').innerHTML=colOpts(hdr,aI>=0?-1:crI,true);
+  $('impMap').hidden=false;impBuild();
+}catch(err){toast('Could not read that file',false)}};r.readAsText(file)});
+const impRows=()=>{if(!IMP)return[];const d=+$('mDate').value,ds=+$('mDesc').value,a=+$('mAmt').value,db=+$('mDebit').value,cr=+$('mCredit').value,neg=$('mSign').value==='neg';
+  const have=new Set(S.exp.map(x=>x.date+'|'+r2(x.amt)+'|'+x.note));const haveI=new Set(S.inc.map(x=>x.date+'|'+r2(x.amt)+'|'+x.src));
+  return IMP.body.map((row,i)=>{const date=pDate(row[d]),desc=(row[ds]||'').trim().replace(/\s+/g,' ').slice(0,60);let out=0,inn=0;
+    if(db>=0||cr>=0){const o=db>=0?pNum(row[db]):NaN,n=cr>=0?pNum(row[cr]):NaN;if(!isNaN(o)&&o!==0)out=Math.abs(o);if(!isNaN(n)&&n!==0)inn=Math.abs(n)}
+    else if(a>=0){const v=pNum(row[a]);if(!isNaN(v)){if((v<0)===neg&&v!==0)out=Math.abs(v);else if(v!==0)inn=Math.abs(v)}}
+    const kind=out?'out':inn?'in':null;const amt=r2(out||inn);
+    let skip=!date||!kind?'unreadable':SKIP.test(desc)?'transfer':kind==='out'&&have.has(date+'|'+amt+'|'+desc)?'duplicate':kind==='in'&&haveI.has(date+'|'+amt+'|'+desc)?'duplicate':kind==='in'&&!$('mInc').checked?'off':'';
+    return{i,date,desc,kind,amt,skip,cat:IMP.cats[i]||guessCat(desc)}})};
+const impBuild=()=>{const rs=impRows(),ok=rs.filter(r=>!r.skip),o=ok.filter(r=>r.kind==='out'),n=ok.filter(r=>r.kind==='in'),dup=rs.filter(r=>r.skip==='duplicate').length,tr=rs.filter(r=>r.skip==='transfer').length;
+  $('impSum').textContent=`Ready to add ${o.length} purchase${o.length===1?'':'s'} (${fmt(o.reduce((s,r)=>s+r.amt,0))})${n.length?` and ${n.length} deposit${n.length===1?'':'s'} (${fmt(n.reduce((s,r)=>s+r.amt,0))})`:''}.${dup?` ${dup} already in the app will be skipped.`:''}${tr?` ${tr} transfer${tr===1?'':'s'} or card payment${tr===1?'':'s'} skipped.`:''} Fix any category below before importing.`;
+  $('impPrev').innerHTML=rs.slice(0,200).map(r=>`<div class="row${r.skip?' skip':''}"><div><div class="nm">${esc(r.desc||'(no description)')}</div><div class="meta">${r.date?new Date(r.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'no date'}${r.skip?' · '+({unreadable:'could not read',transfer:'transfer, skipped',duplicate:'already added',off:'deposit, not added'}[r.skip]):''}</div></div><div class="num ${r.kind==='in'?'pos':''}">${r.kind==='in'?'+':''}${fmt(r.amt)}</div>${r.kind==='out'&&!r.skip?`<select data-icat="${r.i}" aria-label="Category">${CATS.map(c=>`<option${c===r.cat?' selected':''}>${c}</option>`).join('')}</select>`:'<span></span>'}</div>`).join('');
+};
+['mDate','mDesc','mAmt','mDebit','mCredit','mSign','mInc'].forEach(id=>$(id).addEventListener('change',impBuild));
+$('impPrev').addEventListener('change',e=>{const t=e.target;if(t.dataset.icat){IMP.cats[t.dataset.icat]=t.value}});
+const impReset=()=>{IMP=null;$('impMap').hidden=true;$('csvIn').value='';$('impPrev').innerHTML=''};
+$('impCancel').onclick=impReset;
+$('impGo').onclick=()=>{const rs=impRows().filter(r=>!r.skip);if(!rs.length){toast('Nothing new to import',false);return}snap();let o=0,n=0;
+  rs.forEach(r=>{if(r.kind==='out'){S.exp.push({id:uid(),date:r.date,amt:r.amt,cat:r.cat,note:r.desc,split:1,owed:[],src:'bank'});o++}else{S.inc.push({id:uid(),date:r.date,amt:r.amt,type:'pay',src:r.desc});n++}});
+  mark();save();impReset();render();toast(`Imported ${o} purchase${o===1?'':'s'}${n?` and ${n} deposit${n===1?'':'s'}`:''}`)};
+
 $('wipe').onclick=()=>{$('wipeAsk').hidden=false;$('wipe').hidden=true};
 $('wipeNo').onclick=()=>{$('wipeAsk').hidden=true;$('wipe').hidden=false};
 $('wipeYes').onclick=()=>{try{localStorage.removeItem(K)}catch(e){}undo.length=0;S={job:{rate:15,hours:10,freq:26,state:0},inc:[],exp:[],goals:[],save:20,done:{},port:{cash:10000,hold:{},basis:{}},days:{},sample:false};render();$('wipeAsk').hidden=true;$('wipe').hidden=false;toast('All your data was deleted from this device',false)};
