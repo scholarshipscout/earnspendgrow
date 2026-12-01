@@ -45,7 +45,7 @@ main{padding:clamp(20px,3vw,40px) 0 60px}
 .meter{height:14px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;margin:16px 0 8px}
 .meter i{display:block;height:100%;background:currentColor;border-radius:99px}
 .mrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;flex-wrap:wrap}
-.quick{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) auto;gap:8px;margin-top:18px}
+.quick{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,.75fr) auto;gap:8px;margin-top:18px}
 .block input,.block select{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);border-color:transparent}
 .block .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 h2{font-size:26px;margin-bottom:6px}
@@ -135,6 +135,29 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .prev{max-height:340px;overflow:auto;border-top:1px solid var(--line);margin-top:10px}
 .prev .row.skip{opacity:.5}
 .prev select{min-height:36px;padding:4px 8px;font-size:14px;width:auto}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.ci .head{font:800 clamp(26px,4vw,36px)/1.1 Sora,sans-serif;letter-spacing:-.02em;margin:6px 0 8px}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin:0 6px 6px 0;white-space:nowrap}
+.brow{padding:10px 0;border-bottom:1px solid var(--line)}
+.brow .bt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600}
+.brow .bt input{width:6.5em;min-height:36px;padding:4px 8px;font-size:15px;text-align:right}
+.brow .t{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.brow .t i{display:block;height:100%;border-radius:99px}
+.brow .meta{font-size:13px;color:var(--muted)}
+.split{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:8px 0 6px}
+.split i{display:block;height:100%}
+.goal .pace{font-size:13px;color:var(--muted);margin-bottom:6px}
+.goal .gin{width:6.5em;min-height:38px;padding:4px 8px}
+.faq details{border-bottom:1px solid var(--line);padding:2px 0}
+.faq summary{font-weight:600;min-height:46px;padding-right:8px}
+.faq details p{margin:0 0 12px;max-width:68ch}
+.fg h3{margin-top:18px}
+.fg ol,.fg ul{padding-left:22px;margin:6px 0 0;display:grid;gap:8px}
+.fg table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.fg td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.fg td:first-child{font-weight:700;white-space:nowrap;width:6.5em}
+.fg .warn{background:color-mix(in srgb,var(--earn) 10%,var(--bg));border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+@media(max-width:860px){.ci{grid-template-columns:minmax(0,1fr)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -152,7 +175,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <button role="tab" data-v="today" aria-selected="true">Today</button>
       <button role="tab" data-v="earn" style="--c:var(--earn)">Earn</button>
       <button role="tab" data-v="spend" style="--c:var(--spend)">Spend</button>
+      <button role="tab" data-v="plan" style="--c:var(--spend)">Plan</button>
       <button role="tab" data-v="grow" style="--c:var(--grow)">Grow</button>
+      <button role="tab" data-v="learn" style="--c:var(--grow)">Learn</button>
     </nav>
   </div>
 </header>
@@ -169,12 +194,14 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
         <form class="quick" id="qForm">
           <input id="qAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="$ amount" aria-label="Amount spent" required>
           <select id="qCat" aria-label="Category"></select>
+          <select id="qNW" aria-label="Need or want"><option value="need">Need</option><option value="want">Want</option></select>
           <button class="btn">Log it</button>
         </form>
       </div>
       <div class="card lesson" id="todayLesson"></div>
     </div>
     <div class="grid3" id="todayStats"></div>
+    <div class="card" style="margin-top:clamp(16px,2.4vw,28px)" id="checkin"></div>
     <div class="grid3">
       <div class="card"><h3>Goals</h3><div id="todayGoals"></div></div>
       <div class="card" style="grid-column:span 2" id="coachCard"><h3>What your money is doing</h3><div id="coach"></div></div>
@@ -249,6 +276,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
             <label>Date<input id="eDate" type="date" required></label>
           </div>
           <label>What was it<input id="eNote" placeholder="e.g. Chipotle with friends"></label>
+          <label>Need or want?<select id="eNW"><option value="need">Need</option><option value="want">Want</option></select></label>
+          <p class="hint" style="margin-top:-4px">Quick test: if you skipped it, would something actually go wrong? If not, it's a want. Wants are fine, just know which is which.</p>
           <div class="r2">
             <label>Split between (people, incl. you)<input id="eSplit" type="number" min="1" max="12" value="1"></label>
             <label>Who owes you (names)<input id="eWho" placeholder="e.g. Jay, Sam"></label>
@@ -286,9 +315,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       </div>
     </div>
     <div style="margin-top:28px">
-      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><h2>Recent spending</h2>
-        <label style="flex-direction:row;display:flex;align-items:center;gap:8px">Save each week ($)<input id="wSave" type="number" min="0" step="1" style="width:7em"></label></div>
-      <p class="sub">The weekly save comes off your safe-to-spend number before you see it.</p>
+      <h2>Recent spending</h2>
+      <p class="sub">Your weekly savings amount and monthly limits live on the Plan tab.</p>
       <div class="list" id="expList"></div>
     </div>
   </section>
@@ -296,18 +324,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <!-- GROW -->
   <section id="v-grow" hidden>
     <div class="grid">
-      <div class="card lesson" id="growLesson"></div>
-      <div class="card">
-        <h2>Savings goals</h2>
-        <div id="goals"></div>
-        <form id="goalForm" class="r3" style="align-items:end;margin-top:8px">
-          <label>Goal<input id="gName" required placeholder="e.g. First car"></label>
-          <label>Target ($)<input id="gTarget" type="number" min="1" step="1" required inputmode="decimal"></label>
-          <button class="btn">Add goal</button>
-        </form>
-      </div>
-    </div>
-    <div class="grid" style="margin-top:28px">
       <div>
         <div class="block b-grow">
           <div class="k">Practice portfolio</div>
@@ -317,13 +333,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
         <p class="hint">Fake money and simulated prices, built for practice. Not real market data and not investment advice.</p>
         <div class="list" id="funds" style="margin-top:10px"></div>
       </div>
-      <div class="card">
-        <h2>All lessons</h2>
-        <p class="sub" id="libSum"></p>
-        <div class="lib" id="lib"></div>
-      </div>
-    </div>
-    <div class="grid" style="margin-top:28px">
+      <div>
       <div class="card">
         <h2>Ready to invest for real?</h2>
         <p class="sub">What to know before putting in real money. This is general education, not advice on what to buy.</p>
@@ -336,6 +346,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
           <li><b>Skip the hype.</b>Anyone promising guaranteed returns, "flipping" your money, or a stock that can't lose is a red flag.</li>
         </ol>
       </div>
+        <div style="height:16px"></div>
       <div class="card">
         <h2>Money news</h2>
         <p class="sub">A few minutes a day keeps you in the loop. These open on the publisher's site.</p>
@@ -345,6 +356,100 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
           <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer"><b>Yahoo Finance</b><span>Look up any stock or fund and its latest news</span></a>
           <a href="https://www.npr.org/sections/money/" target="_blank" rel="noopener noreferrer"><b>NPR Planet Money</b><span>Stories and podcasts that explain how money and the economy work</span></a>
         </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="v-plan" hidden>
+    <div class="grid">
+      <div>
+        <div class="block b-spend">
+          <div class="k" id="mbK">Left in your monthly budget</div>
+          <div class="huge" id="mbLeft">$0</div>
+          <div class="meter"><i id="mbM"></i></div>
+          <div class="mrow"><span id="mbA"></span><span id="mbB"></span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Budget by category</h2>
+          <p class="sub">Set a monthly limit for each category. Bars turn coral when you go over.</p>
+          <div id="budRows"></div>
+          <h3 style="margin-top:20px">Needs vs. wants this month</h3>
+          <div id="nwSplit"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Savings goals</h2>
+        <div id="goalPace"></div>
+        <label style="max-width:16em;margin:4px 0 16px">Save each week ($)<input id="wSave" type="number" min="0" step="1" inputmode="decimal"></label>
+        <p class="hint" style="margin:-8px 0 16px">This comes off your safe-to-spend number on Today before you see it.</p>
+        <div id="goals"></div>
+        <form id="goalForm" style="margin-top:8px">
+          <div class="r3">
+            <label>Goal<input id="gName" required placeholder="e.g. First car"></label>
+            <label>Target ($)<input id="gTarget" type="number" min="1" step="1" required inputmode="decimal"></label>
+            <label>By (optional)<input id="gBy" type="date"></label>
+          </div>
+          <button class="btn">Add goal</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section id="v-learn" hidden>
+    <div class="grid">
+      <div class="card lesson" id="growLesson"></div>
+      <div class="card">
+        <h2>All lessons</h2>
+        <p class="sub" id="libSum"></p>
+        <div class="lib" id="lib"></div>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:28px">
+      <div class="card faq">
+        <h2>Money questions</h2>
+        <p class="sub">Plain-English answers to the stuff nobody explains.</p>
+        <input id="faqQ" type="search" placeholder="Search: 401(k), credit score, W-2..." aria-label="Search money questions" style="margin-bottom:8px">
+        <div id="faq"></div>
+      </div>
+      <div class="card fg" id="forms">
+        <h2>Tax forms, explained</h2>
+        <p class="sub">You fill out a W-4 when you start a job. Your employer sends you a W-2 in January. You use the W-2 to file your taxes.</p>
+        <details open><summary><h3 style="margin:0">W-4: the form you fill out</h3></summary>
+          <p>You fill this out on your first day or in your job's onboarding app. It tells your employer how much federal income tax to hold back from each paycheck. Most students only need Steps 1 and 5.</p>
+          <ol>
+            <li><b>Step 1, your info:</b> name, address, Social Security number, and filing status. Most students check <b>Single</b>.</li>
+            <li><b>Step 2, multiple jobs:</b> only if you work more than one job at the same time. Otherwise skip it.</li>
+            <li><b>Step 3, dependents:</b> this is for people who have kids. Skip it.</li>
+            <li><b>Step 4, extras (optional):</b> other income, deductions, or extra tax to hold back. Most students skip this too.</li>
+            <li><b>Step 5, sign and date.</b> The form isn't valid without your signature.</li>
+          </ol>
+          <div class="warn"><b>Claiming "Exempt":</b> if you owed no federal income tax last year and expect to owe none this year, you can write "Exempt" in the space below Step 4(c), then complete only Steps 1 and 5. It lasts one year: submit a new W-4 by February 15 to keep it. Exempt does not stop Social Security and Medicare from being taken out.</div>
+          <p class="hint">Only give your W-4 to your employer. Official form: <a href="https://www.irs.gov/pub/irs-pdf/fw4.pdf" target="_blank" rel="noopener noreferrer">irs.gov W-4 (PDF)</a></p>
+        </details>
+        <details><summary><h3 style="margin:0">W-2: the form your employer sends you</h3></summary>
+          <p>You don't fill this out. Your employer must send it by January 31, by mail or in your work app. You get one W-2 for each job you had that year. Check that your name and Social Security number are right; if anything is wrong, ask for a corrected one (a W-2c).</p>
+          <div class="scroll"><table>
+            <tr><td>Box 1</td><td>Wages counted for federal income tax.</td></tr>
+            <tr><td>Box 2</td><td>Federal income tax held back. If you owe less than this, you get the difference back as a refund.</td></tr>
+            <tr><td>Box 3, 5</td><td>Wages counted for Social Security and Medicare.</td></tr>
+            <tr><td>Box 4, 6</td><td>Social Security and Medicare taken out. These normally aren't refunded.</td></tr>
+            <tr><td>Box 12</td><td>Codes for other things, like D for money you put into a 401(k).</td></tr>
+            <tr><td>Box 15–17</td><td>Your state, state wages, and state income tax held back.</td></tr>
+          </table></div>
+        </details>
+        <details><summary><h3 style="margin:0">Filing your first tax return</h3></summary>
+          <ol>
+            <li><b>Gather your forms:</b> every W-2, plus any 1099s for side income.</li>
+            <li><b>Decide if you should file.</b> If federal tax was taken out of your checks, filing is usually the only way to get it back, even if you weren't required to file. If you made $400 or more from side work, you must file.</li>
+            <li><b>Use free software.</b> If your income is under the yearly limit (most students qualify), you can file free through <a href="https://www.irs.gov/freefile" target="_blank" rel="noopener noreferrer">IRS Free File</a>. Free in-person help is available through the IRS's VITA program.</li>
+            <li><b>Copy your W-2 boxes exactly.</b> The software does the math.</li>
+            <li><b>If your parents claim you,</b> check the box saying someone can claim you as a dependent, and tell them you're filing.</li>
+            <li><b>File by the deadline,</b> usually April 15. With e-file and direct deposit, refunds usually arrive within a few weeks.</li>
+          </ol>
+        </details>
       </div>
     </div>
   </section>
@@ -391,6 +496,36 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const weekStart=()=>{const d=new Date();const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
 
 const CATS=['Food','Going out','Gas & rides','Shopping','Subscriptions','School','Gifts','Other'];
+const DEFLIM={'Food':120,'Going out':60,'Gas & rides':80,'Shopping':50,'Subscriptions':20,'School':25,'Gifts':20,'Other':30};
+const NWDEF={'Food':'need','Gas & rides':'need','School':'need'};
+const nwOf=x=>x.nw||NWDEF[x.cat]||'want';
+const FAQ=[
+['What is a 401(k)?','A retirement account you get through a job. Money goes in straight from your paycheck, and many employers add extra money, called a match, if you contribute. If your job offers a match, putting in at least enough to get the full match is free money. Traditional 401(k) money goes in before tax; Roth 401(k) money goes in after tax and comes out tax-free in retirement.'],
+['What is a Roth IRA?','A retirement account you open yourself, not through a job. You put in money you already paid tax on, and it grows and comes out tax-free in retirement. You can contribute up to what you earned from work that year, up to the yearly limit. If you are under 18, a parent opens a custodial Roth IRA with you.'],
+['401(k) vs. Roth IRA: what is the difference?','A 401(k) comes through your employer and can include matching money. A Roth IRA is one you open on your own at a brokerage. Many people use both: 401(k) up to the match, then a Roth IRA.'],
+['Is it a need or a want?','A need is something where skipping it would cause a real problem: food, getting to work or school, required school supplies. A want is everything else. Ask: what happens if I don\'t buy this? Is there a cheaper version that does the same job? Wants are fine, as long as they fit your budget after your needs and savings.'],
+['What is a W-2?','A form your employer sends you by January 31 showing what you earned and how much tax was taken out. You don\'t fill it out; you use it to file your taxes. See Tax forms, explained.'],
+['What is a W-4?','The form you fill out when you start a job. It tells your employer how much federal income tax to take out of each paycheck. See Tax forms, explained.'],
+['What is a 1099?','A form for money you earned outside a regular paycheck, like freelance work or side gigs. No tax is taken out ahead of time, so set some aside. If you net $400 or more from self-employment in a year, you owe self-employment tax.'],
+['Why is my paycheck smaller than I expected?','Your gross pay is hours times rate. Before it reaches you, Social Security (6.2%), Medicare (1.45%), federal income tax and often state tax come out. What\'s left is net pay. The Earn tab shows the breakdown for your job.'],
+['What is a credit score?','A number, usually from 300 to 850, that tells lenders how likely you are to pay back money. Paying every bill on time matters most. A good score gets you approved for apartments, car loans and lower interest rates.'],
+['What does APR mean?','Annual percentage rate: the yearly cost of borrowing. Credit cards often charge over 20% APR on balances you don\'t pay off. Pay the full statement balance each month and you pay no interest at all.'],
+['What is the minimum payment trap?','Credit card bills show a small minimum payment. Paying only that keeps the rest of the balance growing with interest, so a small purchase can take years and cost much more to pay off.'],
+['Debit card or credit card?','A debit card spends money already in your account. A credit card borrows money you pay back later. Credit builds your credit history if you pay on time; debit can\'t get you into debt, but can overdraft.'],
+['What is an overdraft?','Spending more than is in your account. Some banks cover it and charge a fee; others decline the purchase. Turn off overdraft coverage or set a low-balance alert to avoid fees.'],
+['What is an emergency fund?','Savings set aside only for surprises, like a phone repair or a missed shift. A good first goal is $500, kept in a separate savings account so you don\'t spend it by accident.'],
+['What is APY on a savings account?','Annual percentage yield: how much interest your savings earn in a year, including compounding. High-yield savings accounts, often at online banks, pay much more than regular ones. Check that the bank is FDIC insured.'],
+['What is compound interest?','Earning returns on your returns. The rule of 72: divide 72 by the yearly return to see how many years it takes your money to double. At 8%, that is about 9 years.'],
+['What is an index fund?','A fund that owns every company in a list, like the S&P 500, so one purchase spreads your money across hundreds of companies. Low fees and broad coverage make index funds a common starting point.'],
+['What is the difference between a stock and a bond?','A stock is a small piece of ownership in a company; it can grow a lot or drop a lot. A bond is a loan you make to a government or company that pays interest; it usually moves less.'],
+['What is a dividend?','A share of a company\'s profit paid to people who own its stock, usually every few months. Many investors reinvest dividends to buy more shares.'],
+['What is an expense ratio?','The yearly fee a fund charges, as a percent of what you invested. 0.05% means $0.50 a year on $1,000. Lower is better, and small differences add up over decades.'],
+['What is inflation?','Prices rising over time, so the same dollar buys less. Money sitting in cash slowly loses buying power, which is why long-term savings should earn interest or be invested.'],
+['What is the FAFSA?','The Free Application for Federal Student Aid. You fill it out every year of college to qualify for grants, work-study and federal loans. It is free; never pay a site to file it.'],
+['Subsidized vs. unsubsidized student loans?','Subsidized federal loans don\'t charge interest while you\'re in school at least half-time. Unsubsidized loans charge interest from day one. Use grants and scholarships first, then subsidized loans.'],
+['What is a 529 plan?','A savings account for education. Money grows tax-free when used for qualified school costs like tuition. Often opened by parents or grandparents.'],
+['What is direct deposit?','Your paycheck goes straight into your bank account instead of coming as a paper check. It is faster and safer. Your job will ask for your bank\'s routing number and your account number, and only your job should get those.']
+];
 
 const L=[
 ["Pay yourself first","When money comes in, move your savings out before you spend anything. Waiting to save what's left at the end of the week usually means saving nothing. Even 10% of each paycheck adds up fast.","When is the best time to save?",["Whatever is left at the end of the month","Right when you get paid","Only when you get a raise"],1],
@@ -455,7 +590,7 @@ const sample=()=>{
   e(-11,24.5,'Shopping','Hoodie on sale');e(-9,8.75,'Food','Wawa');e(-7,30,'Gas & rides','Gas');e(-6,18,'School','Calculator batteries + notebooks');
   e(-4,42,'Food','Pizza for the group',4,['Maya','Jay','Chris']);e(-3,9.99,'Subscriptions','Phone game');e(-2,14.2,'Food','Chick-fil-A');e(-1,7.5,'Going out','Bowling shoes');e(0,6.25,'Food','Bubble tea');
   S.exp.find(x=>x.note==='Movie night').owed[0].paid=true;
-  S.goals.push({id:uid(),name:'First car',target:3000,saved:1240},{id:uid(),name:'Spring break',target:600,saved:180},{id:uid(),name:'First $1,000 invested',target:1000,saved:400});
+  S.goals.push({id:uid(),name:'First car',target:3000,saved:1240,by:shift(300)},{id:uid(),name:'Spring break',target:600,saved:180,by:shift(100)},{id:uid(),name:'First $1,000 invested',target:1000,saved:400});S.limits={...DEFLIM};
   const td=TD();[['SP500',2500,-60],['TECH',1000,-45],['MEGA',500,-30]].forEach(([s,amt,d])=>{const f=FUNDS.find(x=>x.s===s);S.port.hold[s]=amt/price(f,td+d);S.port.basis[s]=amt});
   S.port.cash=10000-4000;
   for(let i=0;i<6;i++)S.days[shift(-i)]=true;
@@ -465,6 +600,7 @@ const sample=()=>{
 
 let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.job)S=sample();
+if(!S.limits)S.limits={...DEFLIM};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const undo=[];const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>25)undo.shift()};
 let tt;const toast=(m,u=true)=>{$('toastMsg').textContent=m;$('undoBtn').hidden=!u;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)};
@@ -522,6 +658,7 @@ const render=()=>{
   const pv=pfValue();
   $('todayStats').innerHTML=[['Money in this month',fmt0(mIn),'--earn'],['Spent this month',fmt0(mOut),'--spend'],['Kept this month',fmt0(mIn-mOut),mIn-mOut<0?'--earn':'--grow'],['Practice portfolio',fmt0(pv.total),'--grow']].map(s=>`<div class="card stat" style="border-top:5px solid var(${s[2]})"><span>${s[0]}</span><div class="fig">${s[1]}</div></div>`).join('');
   $('todayGoals').innerHTML=goalsHTML(false);
+  renderCheckin();renderPlan();if(!$('faq').innerHTML)renderFAQ();
   $('coach').innerHTML=coachNotes().map(n=>`<div class="note" style="--c:var(${n[0]})"><b>${esc(n[1])}</b>${esc(n[2])}</div>`).join('')||'<p class="empty">Log a few days of spending and notes show up here.</p>';
   // earn
   const p=pay(S.job);
@@ -546,7 +683,7 @@ const render=()=>{
   const ow=S.exp.flatMap(x=>(x.owed||[]).map((o,k)=>({...o,x,k}))).filter(o=>!o.paid);
   $('owed').innerHTML=ow.length?`<div class="list">${ow.map(o=>`<div class="row"><div><div class="nm">${esc(o.n)}</div><div class="meta">${esc(o.x.note||o.x.cat)}</div></div><div class="num">${fmt(o.a)}</div><button class="btn ghost sm" data-paid="${o.x.id}:${o.k}">Paid</button></div>`).join('')}</div>`:'<p class="empty">Nobody owes you right now.</p>';
   const ex=[...S.exp].sort((a,b)=>a.date<b.date?1:-1);
-  $('expList').innerHTML=ex.length?ex.slice(0,20).map(x=>`<div class="row"><div><div class="nm">${esc(x.note||x.cat)}</div><div class="meta">${esc(x.cat)} · ${new Date(x.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${x.split>1?` · split ${x.split} ways, total ${fmt(x.amt)}`:''}</div></div><div class="num">${fmt(share(x))}</div><button class="x" data-dexp="${x.id}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">No spending logged yet. Use the box on Today or the form above.</p>';
+  $('expList').innerHTML=ex.length?ex.slice(0,20).map(x=>`<div class="row"><div><div class="nm">${esc(x.note||x.cat)}</div><div class="meta">${esc(x.cat)} · ${nwOf(x)==='need'?'Need':'Want'} · ${new Date(x.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${x.split>1?` · split ${x.split} ways, total ${fmt(x.amt)}`:''}</div></div><div class="num">${fmt(share(x))}</div><button class="x" data-dexp="${x.id}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">No spending logged yet. Use the box on Today or the form above.</p>';
   if(document.activeElement!==$('wSave'))$('wSave').value=S.save;
   // grow
   $('growLesson').innerHTML=lessonHTML(lessonView??ti,'g');
@@ -560,28 +697,65 @@ const render=()=>{
   $('libSum').textContent=`${dn} of ${L.length} done. A new one unlocks every day; past ones stay open.`;
   $('lib').innerHTML=L.map((l,k)=>`<button data-open="${k}" class="${S.done[k]?'done':''} ${k===ti?'today':''}">${esc(l[0])}</button>`).join('');
   // categories
-  if(!$('qCat').options.length){const o=CATS.map(c=>`<option>${c}</option>`).join('');$('qCat').innerHTML=o;$('eCat').innerHTML=o}
+  if(!$('qCat').options.length){const o=CATS.map(c=>`<option>${c}</option>`).join('');$('qCat').innerHTML=o;$('eCat').innerHTML=o;$('qNW').value=NWDEF[$('qCat').value]||'want';$('eNW').value=NWDEF[$('eCat').value]||'want'}
   $('sampLine').innerHTML=S.sample?'You\'re looking at sample data so you can see how everything works. <button class="btn ghost sm" id="clr">Clear it and start fresh</button>':'';
   if(S.sample)$('clr').onclick=()=>{snap();S={job:{rate:15,hours:10,freq:26,state:0},inc:[],exp:[],goals:[],save:20,done:{},port:{cash:10000,hold:{},basis:{}},days:{},sample:false};save();render();toast('Sample data cleared')};
 };
 
+const wkRange=n=>{const ws=new Date(weekStart()+'T12:00');ws.setDate(ws.getDate()-7*n);const we=new Date(ws);we.setDate(we.getDate()+6);return[iso(ws),iso(we)]};
+const wkSum=(n,maxDay)=>{const[a,b]=wkRange(n);const xs=S.exp.filter(x=>x.date>=a&&x.date<=b&&(maxDay==null||dnum(x.date)-dnum(a)<=maxDay));const by={};let want=0;xs.forEach(x=>{by[x.cat]=(by[x.cat]||0)+share(x);if(nwOf(x)==='want')want+=share(x)});return{a,b,tot:xs.reduce((t,x)=>t+share(x),0),by,want}};
+const short=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const renderCheckin=()=>{
+  const w1=wkSum(1),w2=wkSum(2),di=(new Date().getDay()+6)%7,w0=wkSum(0),wl=wkSum(1,di);
+  let head,col='--ink',sub='';
+  if(!w1.tot&&!w2.tot){head='Log a week of spending to get your first check-in';}
+  else if(!w2.tot){head=`First full week tracked: ${fmt0(w1.tot)}`;sub='Next week you\'ll see how it compares.'}
+  else{const p=(w1.tot-w2.tot)/w2.tot*100;if(Math.abs(p)<1){head='Last week was about the same as the week before'}else if(p<0){head=`You spent ${Math.round(-p)}% less last week`;col='--grow'}else{head=`You spent ${Math.round(p)}% more last week`;col='--earn'}sub=`${fmt(w1.tot)} last week (${short(w1.a)}–${short(w1.b)}) vs ${fmt(w2.tot)} the week before.`}
+  const deltas=CATS.map(c=>[c,(w1.by[c]||0)-(w2.by[c]||0)]).filter(d=>Math.abs(d[1])>=1).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);
+  const wantPct=w1.tot?Math.round(w1.want/w1.tot*100):0;
+  const weeks=[3,2,1,0].map(n=>{const w=wkSum(n);return[n===0?'This week':short(w.a),w.tot]});const mx=Math.max(1,...weeks.map(w=>w[1]));
+  $('checkin').innerHTML=`<div class="ci"><div><span class="tagc" style="color:var(--spend)">Weekly check-in</span><div class="head" style="color:var(${col})">${head}</div><p style="margin:0 0 12px">${sub}</p>${deltas.length?`<div>${deltas.map(d=>`<span class="chip">${esc(d[0])} <b class="${d[1]>0?'neg':'pos'}">${d[1]>0?'+':'−'}${fmt0(Math.abs(d[1]))}</b></span>`).join('')}</div>`:''}${w1.tot?`<p class="hint">Wants were ${wantPct}% of last week's spending.</p>`:''}<p style="margin:10px 0 0;font-weight:600">This week so far: ${fmt(w0.tot)}${w1.tot?` vs ${fmt(wl.tot)} at this point last week`:''}.</p></div><div class="bars">${weeks.map(w=>`<div class="bar"><span>${w[0]}</span><span class="t"><i style="width:${w[1]/mx*100}%"></i></span><span class="num" style="font-size:15px">${fmt0(w[1])}</span></div>`).join('')}</div></div>`;
+};
+const renderPlan=()=>{
+  const L2=S.limits||(S.limits={...DEFLIM});const m=S.exp.filter(x=>thisMonth(x.date)),by={};let need=0,want=0;
+  m.forEach(x=>{by[x.cat]=(by[x.cat]||0)+share(x);if(nwOf(x)==='need')need+=share(x);else want+=share(x)});
+  const totL=CATS.reduce((t,c)=>t+(+L2[c]||0),0),totS=m.reduce((t,x)=>t+share(x),0),left=totL-totS;
+  const now=new Date(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),dl=dim-now.getDate()+1;
+  $('mbK').textContent=now.toLocaleDateString('en-US',{month:'long'})+(left<0?': over budget':': left in your budget');
+  $('mbLeft').textContent=fmt0(Math.abs(left));
+  $('mbM').style.width=Math.min(100,totL?totS/totL*100:0)+'%';
+  $('mbA').textContent=`${fmt0(totS)} spent of ${fmt0(totL)}`;
+  $('mbB').textContent=left>0?`about ${fmt0(left/dl)} a day for ${dl} day${dl===1?'':'s'}`:left<0?`over by ${fmt0(-left)}`:'right on budget';
+  $('budRows').innerHTML=CATS.map(c=>{const sp=by[c]||0,lim=+L2[c]||0,p=lim?sp/lim*100:(sp?100:0),colr=p>100?'--earn':p>=80?'--spend':'--grow';return `<div class="brow"><div class="bt"><span>${c}</span><span style="display:flex;gap:6px;align-items:center;font-size:15px">${fmt0(sp)} of $<input type="number" min="0" step="5" data-lim="${c}" value="${lim}" aria-label="Monthly limit for ${c}"></span></div><div class="t"><i style="width:${Math.min(100,p)}%;background:var(${colr})"></i></div><div class="meta">${lim?(sp>lim?`<span class="neg">Over by ${fmt(sp-lim)}</span>`:`${fmt(lim-sp)} left`):'No limit set'}</div></div>`}).join('');
+  const nt=need+want;
+  $('nwSplit').innerHTML=nt?`<div class="split"><i style="width:${need/nt*100}%;background:var(--spend)"></i><i style="width:${want/nt*100}%;background:var(--earn)"></i></div><div class="mrow"><span>Needs ${fmt0(need)} (${Math.round(need/nt*100)}%)</span><span>Wants ${fmt0(want)} (${Math.round(want/nt*100)}%)</span></div>`:'<p class="empty">Nothing logged this month yet.</p>';
+  const need7=S.goals.map(goalPace).filter(x=>x!=null).reduce((a,b)=>a+b,0);
+  $('goalPace').innerHTML=need7?`<div class="note" style="--c:var(${S.save>=need7?'--grow':'--earn'})"><b>${S.save>=need7?'You\'re on track':'You\'re a little behind'}</b>Your goals with dates need about ${fmt0(need7)} a week. You're saving ${fmt0(S.save)} a week.${S.save<need7?` Raise your weekly save by ${fmt0(need7-S.save)} or push a date back.`:''}</div>`:'';
+};
+const renderFAQ=()=>{const q=($('faqQ').value||'').toLowerCase().trim();const list=FAQ.filter(f=>!q||(f[0]+' '+f[1]).toLowerCase().includes(q));$('faq').innerHTML=list.length?list.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join(''):'<p class="empty">No match. Try a simpler word, like "credit" or "tax".</p>'};
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lim){S.limits[t.dataset.lim]=Math.max(0,+t.value||0);save();render()}});
+
 const pfValue=()=>{const td=TD();let inv=0;FUNDS.forEach(f=>inv+=(S.port.hold[f.s]||0)*price(f,td));return{inv,total:inv+S.port.cash}};
-const goalsHTML=full=>S.goals.length?S.goals.map(g=>`<div class="goal"><div class="gt"><span>${esc(g.name)}</span><span class="num" style="font-size:15px">${fmt0(g.saved)} / ${fmt0(g.target)}</span></div><div class="t"><i style="width:${Math.min(100,g.saved/g.target*100)}%"></i></div>${full?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-gadd="${g.id}:10">+$10</button><button class="btn ghost sm" data-gadd="${g.id}:25">+$25</button><button class="btn ghost sm" data-gadd="${g.id}:100">+$100</button><button class="x" data-gdel="${g.id}" aria-label="Delete goal">×</button></div>`:''}</div>`).join(''):'<p class="empty">No goals yet. Add one in Grow.</p>';
+const goalPace=g=>{if(!g.by||g.saved>=g.target)return null;const wk=Math.max(1,(dnum(g.by)-dnum(today()))/7);return (g.target-g.saved)/wk};
+const goalsHTML=full=>S.goals.length?S.goals.map(g=>{const p=goalPace(g),done=g.saved>=g.target;return `<div class="goal"><div class="gt"><span>${esc(g.name)}</span><span class="num" style="font-size:15px">${fmt0(g.saved)} / ${fmt0(g.target)}</span></div><div class="t"><i style="width:${Math.min(100,g.saved/g.target*100)}%"></i></div>${full?`<div class="pace">${done?'Goal reached. Nice work.':`${Math.round(g.saved/g.target*100)}% there · ${fmt0(g.target-g.saved)} to go${g.by?` · needs about ${fmt0(p)}/week to hit it by ${new Date(g.by+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`:''}`}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn ghost sm" data-gadd="${g.id}:10">+$10</button><button class="btn ghost sm" data-gadd="${g.id}:25">+$25</button><input class="gin" type="number" min="1" step="1" placeholder="$" id="gamt-${g.id}" aria-label="Custom amount for ${esc(g.name)}"><button class="btn ghost sm" data-gcust="${g.id}">Add</button><button class="x" data-gdel="${g.id}" aria-label="Delete goal">×</button></div>`:''}</div>`}).join(''):'<p class="empty">No goals yet. Add one on the Plan tab.</p>';
 
 // tabs
-const show=v=>{document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['today','earn','spend','grow'].forEach(x=>$('v-'+x).hidden=x!==v);if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)};
+const show=v=>{document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['today','earn','spend','plan','grow','learn'].forEach(x=>$('v-'+x).hidden=x!==v);if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 const h=location.hash.slice(1);
 
 // forms
 $('iDate').value=today();$('eDate').value=today();
-const addExp=(amt,cat,note,date,split,who)=>{snap();const x={id:uid(),date,amt:r2(amt),cat,note,split:Math.max(1,split|0),owed:[]};if(x.split>1){const names=who.split(',').map(s=>s.trim()).filter(Boolean);const n=Math.max(names.length,x.split-1);for(let i=0;i<n;i++)x.owed.push({n:names[i]||'Friend '+(i+1),a:r2(amt/x.split),paid:false})}S.exp.push(x);mark();save();render()};
-$('qForm').onsubmit=e=>{e.preventDefault();addExp(+$('qAmt').value,$('qCat').value,'',today(),1,'');$('qAmt').value='';toast('Logged. '+fmt0(Math.max(0,budget().left))+' left this week')};
-$('expForm').onsubmit=e=>{e.preventDefault();addExp(+$('eAmt').value,$('eCat').value,$('eNote').value.trim(),$('eDate').value,+$('eSplit').value||1,$('eWho').value);['eAmt','eNote','eWho'].forEach(i=>$(i).value='');$('eSplit').value=1;toast('Spending added')};
+const addExp=(amt,cat,note,date,split,who,nw)=>{snap();const x={id:uid(),date,amt:r2(amt),cat,note,split:Math.max(1,split|0),owed:[],nw:nw||NWDEF[cat]||'want'};if(x.split>1){const names=who.split(',').map(s=>s.trim()).filter(Boolean);const n=Math.max(names.length,x.split-1);for(let i=0;i<n;i++)x.owed.push({n:names[i]||'Friend '+(i+1),a:r2(amt/x.split),paid:false})}S.exp.push(x);mark();save();render()};
+$('qForm').onsubmit=e=>{e.preventDefault();addExp(+$('qAmt').value,$('qCat').value,'',today(),1,'',$('qNW').value);$('qAmt').value='';toast('Logged. '+fmt0(Math.max(0,budget().left))+' left this week')};
+$('expForm').onsubmit=e=>{e.preventDefault();addExp(+$('eAmt').value,$('eCat').value,$('eNote').value.trim(),$('eDate').value,+$('eSplit').value||1,$('eWho').value,$('eNW').value);['eAmt','eNote','eWho'].forEach(i=>$(i).value='');$('eSplit').value=1;toast('Spending added')};
 $('incForm').onsubmit=e=>{e.preventDefault();snap();S.inc.push({id:uid(),date:$('iDate').value,amt:r2(+$('iAmt').value),type:$('iType').value,src:$('iSrc').value.trim()});mark();save();$('iAmt').value='';$('iSrc').value='';render();toast('Income added')};
+$('qCat').addEventListener('change',()=>$('qNW').value=NWDEF[$('qCat').value]||'want');
+$('eCat').addEventListener('change',()=>$('eNW').value=NWDEF[$('eCat').value]||'want');
+$('faqQ').addEventListener('input',()=>renderFAQ());
 $('jobForm').oninput=()=>{S.job={rate:+$('jRate').value||0,hours:+$('jHours').value||0,freq:+$('jFreq').value,state:+$('jState').value||0};save();render()};
 $('wSave').oninput=()=>{S.save=Math.max(0,+$('wSave').value||0);save();render()};
-$('goalForm').onsubmit=e=>{e.preventDefault();snap();S.goals.push({id:uid(),name:$('gName').value.trim(),target:+$('gTarget').value,saved:0});save();$('gName').value='';$('gTarget').value='';render();toast('Goal added')};
+$('goalForm').onsubmit=e=>{e.preventDefault();snap();S.goals.push({id:uid(),name:$('gName').value.trim(),target:+$('gTarget').value,saved:0,by:$('gBy').value||''});save();['gName','gTarget','gBy'].forEach(i=>$(i).value='');render();toast('Goal added')};
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -591,6 +765,7 @@ document.addEventListener('click',e=>{
   if(d.dinc){snap();S.inc=S.inc.filter(x=>x.id!==d.dinc);save();render();toast('Deleted')}
   if(d.paid){const[id,k]=d.paid.split(':');snap();S.exp.find(x=>x.id===id).owed[+k].paid=true;save();render();toast('Marked as paid')}
   if(d.gadd){const[id,a]=d.gadd.split(':');snap();const g=S.goals.find(x=>x.id===id);g.saved+= +a;mark();save();render();toast(`${g.name}: ${fmt0(g.saved)} saved`)}
+  if(d.gcust){const g=S.goals.find(x=>x.id===d.gcust),v=+($('gamt-'+g.id).value||0);if(!v){toast('Enter an amount first',false);return}snap();g.saved=r2(g.saved+v);mark();save();render();toast(`${g.name}: ${fmt0(g.saved)} saved`)}
   if(d.gdel){snap();S.goals=S.goals.filter(x=>x.id!==d.gdel);save();render();toast('Goal deleted')}
   if(d.buy||d.sell||d.sellall){const s=d.buy||d.sell||d.sellall,f=FUNDS.find(x=>x.s===s),pr=price(f,TD()),have=(S.port.hold[s]||0)*pr;let amt=d.sellall?have:+($('amt-'+s).value||0);
     if(!amt||amt<=0){toast('Enter a dollar amount first',false);return}
@@ -642,7 +817,7 @@ $('impPrev').addEventListener('change',e=>{const t=e.target;if(t.dataset.icat){I
 const impReset=()=>{IMP=null;$('impMap').hidden=true;$('csvIn').value='';$('impPrev').innerHTML=''};
 $('impCancel').onclick=impReset;
 $('impGo').onclick=()=>{const rs=impRows().filter(r=>!r.skip);if(!rs.length){toast('Nothing new to import',false);return}snap();let o=0,n=0;
-  rs.forEach(r=>{if(r.kind==='out'){S.exp.push({id:uid(),date:r.date,amt:r.amt,cat:r.cat,note:r.desc,split:1,owed:[],src:'bank'});o++}else{S.inc.push({id:uid(),date:r.date,amt:r.amt,type:'pay',src:r.desc});n++}});
+  rs.forEach(r=>{if(r.kind==='out'){S.exp.push({id:uid(),date:r.date,amt:r.amt,cat:r.cat,note:r.desc,split:1,owed:[],src:'bank',nw:NWDEF[r.cat]||'want'});o++}else{S.inc.push({id:uid(),date:r.date,amt:r.amt,type:'pay',src:r.desc});n++}});
   mark();save();impReset();render();toast(`Imported ${o} purchase${o===1?'':'s'}${n?` and ${n} deposit${n===1?'':'s'}`:''}`)};
 
 $('wipe').onclick=()=>{$('wipeAsk').hidden=false;$('wipe').hidden=true};
@@ -650,7 +825,7 @@ $('wipeNo').onclick=()=>{$('wipeAsk').hidden=true;$('wipe').hidden=false};
 $('wipeYes').onclick=()=>{try{localStorage.removeItem(K)}catch(e){}undo.length=0;S={job:{rate:15,hours:10,freq:26,state:0},inc:[],exp:[],goals:[],save:20,done:{},port:{cash:10000,hold:{},basis:{}},days:{},sample:false};render();$('wipeAsk').hidden=true;$('wipe').hidden=false;toast('All your data was deleted from this device',false)};
 
 render();
-if(['earn','spend','grow'].includes(h))show(h);
+if(['earn','spend','plan','grow','learn'].includes(h))show(h);
 }
 </script>
 </body>
