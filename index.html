@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earn Spend Grow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday money app for teens and college students: plain, friendly, exact numbers
+   IDEA a three-colour sticker sheet: coral Earn, blue Spend, green Grow, each a part of one money loop
+   PICTURE Today: the blue "safe to spend this week" block with its meter, beside today's lesson card
+   COLOUR white / near-black ground, ink, coral #ff5a36, electric blue #3a4cff, growth green #0b8a4c
+   TYPE Sora 700-800 for figures and titles, Inter for text
+   LAYOUT laptop: tab bar, then a 2-column grid per tab; phone: single column, tabs stay on one row */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101114);--ink:light-dark(#131418,#f2f2ef);--muted:light-dark(#5b5d66,#a3a5ad);--line:light-dark(#e6e6ea,#2c2e35);--card:light-dark(#f6f6f8,#191a1f);--earn:light-dark(#e8461f,#ff7a5c);--spend:light-dark(#3446f5,#8390ff);--grow:light-dark(#0a7f45,#41d18c);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:4}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px Sora,sans-serif}
+.dots{display:flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+.streak{font-size:14px;font-weight:600;color:var(--muted)}
+.streak b{color:var(--ink)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
+nav button{flex:none;border:0;background:none;color:var(--muted);font:600 16px Inter,sans-serif;padding:12px 14px 10px;min-height:46px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--c,var(--ink))}
+main{padding:clamp(20px,3vw,40px) 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:clamp(16px,2.4vw,28px)}
+.card{background:var(--card);border-radius:14px;padding:20px}
+.block{border-radius:16px;padding:clamp(20px,3vw,30px);color:var(--on)}
+.b-spend{background:var(--spend)}.b-earn{background:var(--earn)}.b-grow{background:var(--grow)}
+:root[data-theme=dark] .block,.block{color:var(--on)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .block{color:#0d0e11}}
+:root[data-theme=dark] .block{color:#0d0e11}
+.block .k{font-weight:600;font-size:15px;opacity:.92}
+.huge{font:800 clamp(48px,9vw,84px)/1 Sora,sans-serif;letter-spacing:-.04em;margin:8px 0 6px;white-space:nowrap}
+.meter{height:14px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden;margin:16px 0 8px}
+.meter i{display:block;height:100%;background:currentColor;border-radius:99px}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;flex-wrap:wrap}
+.quick{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) auto;gap:8px;margin-top:18px}
+.block input,.block select{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);border-color:transparent}
+.block .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-size:19px;margin-bottom:6px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+form{display:grid;gap:12px}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:10px 11px;min-height:46px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--spend);outline-offset:1px}
+.btn{font:700 16px Inter,sans-serif;min-height:46px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;padding:0 16px;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{min-height:38px;font-size:14px;padding:0 12px}
+.btn:active{transform:translateY(1px)}
+.lesson{border-top:6px solid var(--grow)}
+.lesson .tag,.tagc{display:inline-block;font-size:13px;font-weight:700;color:var(--grow)}
+.lesson p{margin:8px 0 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;min-height:46px;cursor:pointer}
+.opt.right{border-color:var(--grow);background:color-mix(in srgb,var(--grow) 14%,var(--bg))}
+.opt.wrong{border-color:var(--earn);background:color-mix(in srgb,var(--earn) 12%,var(--bg))}
+.fb{font-weight:600;margin-top:10px}
+.stat .fig{font-size:30px;font-weight:800;white-space:nowrap}
+.stat span{display:block;font-size:14px;color:var(--muted);font-weight:600}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .nm{font-weight:600}
+.row .meta{font-size:13px;color:var(--muted)}
+.num{font:700 17px Sora,sans-serif;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:var(--grow)}.neg{color:var(--earn)}
+.x{border:0;background:transparent;color:var(--muted);font-size:20px;width:38px;height:38px;border-radius:8px;cursor:pointer}
+.x:hover{background:var(--card);color:var(--ink)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.bar .t{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--spend);border-radius:99px}
+.stub{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:14px 0 10px}
+.stub i{display:block;height:100%}
+.legend{display:grid;gap:6px}
+.legend div{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center}
+.legend s{width:14px;height:14px;border-radius:4px;display:block}
+.goal{margin-bottom:16px}
+.goal .t{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}
+.goal .t i{display:block;height:100%;background:var(--grow);border-radius:99px}
+.goal .gt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}
+.fund{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(70px,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fund svg{width:100%;height:36px;display:block}
+.fund .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fund .acts input{width:7.5em;min-height:38px;padding:6px 9px}
+.note{border-left:4px solid var(--c,var(--spend));padding:2px 0 2px 12px;margin-bottom:12px}
+.note b{display:block;font-family:Sora,sans-serif}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:8px}
+.lib button{text-align:left;font:600 14px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;cursor:pointer}
+.lib button.done{border-color:var(--grow)}
+.lib button.done::after{content:" ✓";color:var(--grow)}
+.lib button.today{background:color-mix(in srgb,var(--grow) 12%,var(--bg))}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.empty{color:var(--muted);padding:14px 0}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.samp{font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:28px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;display:flex;gap:14px;align-items:center;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{background:transparent;color:var(--bg);border:1.5px solid var(--bg);border-radius:7px;font:700 14px Inter;min-height:36px;padding:0 10px;cursor:pointer}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.r2,.r3{grid-template-columns:minmax(0,1fr)}.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .btn{grid-column:1/-1}.row{grid-template-columns:minmax(0,1fr) auto}.bar{grid-template-columns:6em minmax(0,1fr) auto}nav button{padding:12px 10px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <div class="logo"><span class="dots"><i style="background:var(--earn)"></i><i style="background:var(--spend)"></i><i style="background:var(--grow)"></i></span>Earn Spend Grow</div>
+      <div class="streak" id="streak"></div>
+    </div>
+    <nav role="tablist" id="nav">
+      <button role="tab" data-v="today" aria-selected="true">Today</button>
+      <button role="tab" data-v="earn" style="--c:var(--earn)">Earn</button>
+      <button role="tab" data-v="spend" style="--c:var(--spend)">Spend</button>
+      <button role="tab" data-v="grow" style="--c:var(--grow)">Grow</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TODAY -->
+  <section id="v-today">
+    <div class="grid">
+      <div class="block b-spend">
+        <div class="k">Safe to spend this week</div>
+        <div class="huge" id="safe">$0</div>
+        <div class="meter"><i id="safeM"></i></div>
+        <div class="mrow"><span id="safeA"></span><span id="safeB"></span></div>
+        <form class="quick" id="qForm">
+          <input id="qAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="$ amount" aria-label="Amount spent" required>
+          <select id="qCat" aria-label="Category"></select>
+          <button class="btn">Log it</button>
+        </form>
+      </div>
+      <div class="card lesson" id="todayLesson"></div>
+    </div>
+    <div class="grid3" id="todayStats"></div>
+    <div class="grid3">
+      <div class="card"><h3>Goals</h3><div id="todayGoals"></div></div>
+      <div class="card" style="grid-column:span 2" id="coachCard"><h3>What your money is doing</h3><div id="coach"></div></div>
+    </div>
+  </section>
+
+  <!-- EARN -->
+  <section id="v-earn" hidden>
+    <div class="grid">
+      <div>
+        <div class="block b-earn">
+          <div class="k" id="payK">Your next paycheck</div>
+          <div class="huge" id="payNet">$0</div>
+          <div class="mrow"><span id="payGross"></span><span id="payKeep"></span></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Where your paycheck goes</h3>
+          <div class="stub" id="stub"></div>
+          <div class="legend" id="legend"></div>
+          <p class="hint">Federal estimate uses the 2026 single standard deduction ($16,100) and 2026 brackets. Your employer's withholding can differ a little.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Your job</h2>
+        <p class="sub">Change anything and your paycheck and weekly budget update.</p>
+        <form id="jobForm">
+          <div class="r2">
+            <label>Hourly pay ($)<input id="jRate" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label>Hours per week<input id="jHours" type="number" step="0.5" min="0" inputmode="decimal"></label>
+          </div>
+          <div class="r2">
+            <label>Paid<select id="jFreq"><option value="52">Every week</option><option value="26">Every 2 weeks</option></select></label>
+            <label>State income tax (%)<input id="jState" type="number" step="0.1" min="0" max="15" inputmode="decimal"></label>
+          </div>
+        </form>
+        <p class="hint">Not sure about state tax? Your state's lowest rate is a fine start. NJ starts at 1.4%; some states, like Florida and Texas, have none.</p>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:28px">
+      <div class="card">
+        <h2>Log money in</h2>
+        <p class="sub">Paychecks and side money like tutoring, babysitting or delivery apps.</p>
+        <form id="incForm">
+          <div class="r3">
+            <label>Amount ($)<input id="iAmt" type="number" step="0.01" min="0" required inputmode="decimal"></label>
+            <label>Type<select id="iType"><option value="pay">Paycheck</option><option value="side">Side money</option></select></label>
+            <label>Date<input id="iDate" type="date" required></label>
+          </div>
+          <label>From<input id="iSrc" placeholder="e.g. ShopRite, tutoring"></label>
+          <button class="btn">Add income</button>
+        </form>
+        <div id="sideWarn"></div>
+      </div>
+      <div>
+        <h2>Money in</h2>
+        <p class="sub" id="incSum"></p>
+        <div class="list" id="incList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPEND -->
+  <section id="v-spend" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Log spending</h2>
+        <p class="sub">Splitting with friends? Your share counts toward your budget and the rest goes to "owed to you".</p>
+        <form id="expForm">
+          <div class="r3">
+            <label>Amount ($)<input id="eAmt" type="number" step="0.01" min="0" required inputmode="decimal"></label>
+            <label>Category<select id="eCat"></select></label>
+            <label>Date<input id="eDate" type="date" required></label>
+          </div>
+          <label>What was it<input id="eNote" placeholder="e.g. Chipotle with friends"></label>
+          <div class="r2">
+            <label>Split between (people, incl. you)<input id="eSplit" type="number" min="1" max="12" value="1"></label>
+            <label>Who owes you (names)<input id="eWho" placeholder="e.g. Jay, Sam"></label>
+          </div>
+          <button class="btn">Add spending</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>This month</h2>
+        <p class="sub" id="monthSum"></p>
+        <div class="bars" id="catBars"></div>
+        <h3 style="margin-top:22px">Owed to you</h3>
+        <div id="owed"></div>
+      </div>
+    </div>
+    <div style="margin-top:28px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end"><h2>Recent spending</h2>
+        <label style="flex-direction:row;display:flex;align-items:center;gap:8px">Save each week ($)<input id="wSave" type="number" min="0" step="1" style="width:7em"></label></div>
+      <p class="sub">The weekly save comes off your safe-to-spend number before you see it.</p>
+      <div class="list" id="expList"></div>
+    </div>
+  </section>
+
+  <!-- GROW -->
+  <section id="v-grow" hidden>
+    <div class="grid">
+      <div class="card lesson" id="growLesson"></div>
+      <div class="card">
+        <h2>Savings goals</h2>
+        <div id="goals"></div>
+        <form id="goalForm" class="r3" style="align-items:end;margin-top:8px">
+          <label>Goal<input id="gName" required placeholder="e.g. First car"></label>
+          <label>Target ($)<input id="gTarget" type="number" min="1" step="1" required inputmode="decimal"></label>
+          <button class="btn">Add goal</button>
+        </form>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:28px">
+      <div>
+        <div class="block b-grow">
+          <div class="k">Practice portfolio</div>
+          <div class="huge" id="pfVal">$0</div>
+          <div class="mrow"><span id="pfGain"></span><span id="pfCash"></span></div>
+        </div>
+        <p class="hint">Fake money and simulated prices, built for practice. Not real market data and not investment advice.</p>
+        <div class="list" id="funds" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>All lessons</h2>
+        <p class="sub" id="libSum"></p>
+        <div class="lib" id="lib"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="samp" id="sampLine"></p>
+  <details style="margin-top:10px">
+    <summary>Backup</summary>
+    <p class="hint">Your data lives in this browser. Copy a backup to keep it safe, or paste one to restore.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ghost sm" id="bkCopy">Copy backup</button><input id="bkIn" placeholder="Paste backup here" style="max-width:320px"><button class="btn ghost sm" id="bkRestore">Restore</button></div>
+  </details>
+</main>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undoBtn">Undo</button></div>
+
+<script>
+{
+const K='esg.v1',$=id=>document.getElementById(id);
+const iso=d=>d.toLocaleDateString('en-CA');
+const today=()=>iso(new Date());
+const shift=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const dnum=s=>Math.round((new Date(s+'T12:00')-new Date('2026-01-01T12:00'))/864e5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0=n=>(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const r2=n=>Math.round(n*100)/100;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const weekStart=()=>{const d=new Date();const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
+
+const CATS=['Food','Going out','Gas & rides','Shopping','Subscriptions','School','Gifts','Other'];
+
+const L=[
+["Pay yourself first","When money comes in, move your savings out before you spend anything. Waiting to save what's left at the end of the week usually means saving nothing. Even 10% of each paycheck adds up fast.","When is the best time to save?",["Whatever is left at the end of the month","Right when you get paid","Only when you get a raise"],1],
+["Gross vs. net pay","Gross pay is what you earn before anything comes out: hours times rate. Net pay is what actually lands in your account after taxes. Budget with net pay, never gross.","Which number should you build your budget on?",["Gross pay","Net pay","Your hourly rate"],1],
+["What FICA is","FICA is the line on your pay stub for Social Security (6.2%) and Medicare (1.45%). Almost every job takes 7.65% for these, and your employer pays a matching amount on top.","How much do Social Security and Medicare take from a typical paycheck?",["7.65%","15%","2%"],0],
+["The W-4 form","The W-4 tells your employer how much federal tax to hold back. If you owed no federal tax last year and expect to owe none this year, you can write Exempt on it, which is common for students with small part-time jobs.","What does the W-4 control?",["Your hourly rate","How much federal tax is withheld","Your Social Security number"],1],
+["Why refunds happen","A tax refund is not free money. It means too much tax was held from your checks during the year and the government is giving back your own money. Many teens with small jobs get nearly all of it back when they file.","A tax refund is...",["A bonus from the government","Your own overpaid tax coming back","Interest on your savings"],1],
+["Side money and taxes","Money from tutoring, delivery apps or selling services is self-employment income. If you net $400 or more in a year, you owe self-employment tax of about 15.3% on it, even if you owe no income tax. Set some aside.","At what yearly net amount does self-employment tax kick in?",["$4,000","$400","$40"],1],
+["Needs vs. wants","Needs keep you going: food, transportation to work or school, a phone if you need it. Wants are everything else. Neither is bad, but knowing which is which tells you where to cut when money is tight.","Which is a want?",["Gas to get to your job","A third streaming service","Groceries"],1],
+["The 50/30/20 rule","A simple budget: about 50% of take-home pay to needs, 30% to wants and 20% to savings. If you live at home and have few bills, you can push savings much higher.","In 50/30/20, what does the 20 go to?",["Wants","Savings","Rent"],1],
+["Emergency fund","An emergency fund is cash set aside for surprises: a broken phone, a car repair, a missed shift. Start with a small goal, like $500, in a separate savings account so you don't spend it by accident.","Where should an emergency fund be kept?",["Invested in one stock","In a separate savings account","In your wallet"],1],
+["Subscription creep","Small monthly charges stack up. Five $10 subscriptions is $600 a year. Once every few months, list every subscription and cancel what you didn't use last month.","Five $10 monthly subscriptions cost how much per year?",["$50","$120","$600"],2],
+["The 24-hour rule","Before buying something you want that's over about $30, wait a day. If you still want it tomorrow, buy it. Most impulse buys don't survive the wait.","What is the 24-hour rule for?",["Returning items","Stopping impulse buys","Paying bills on time"],1],
+["Debit vs. credit","A debit card spends money already in your account. A credit card borrows money you must pay back. Credit builds your credit history, but only helps if you pay it off on time.","A credit card is...",["Your own money","Borrowed money","A gift card"],1],
+["Credit scores","A credit score tells lenders how risky you are. The biggest factor is paying bills on time. Others include how much of your limit you use and how long you've had credit.","What matters most for your credit score?",["Your income","Paying on time","How many cards you own"],1],
+["Credit card interest","If you don't pay your full statement balance, the card charges interest, often over 20% a year. Pay the full statement balance every month and you pay no interest at all.","How do you avoid credit card interest?",["Pay the minimum","Pay the full statement balance each month","Use the card less often"],1],
+["Buy now, pay later","Splitting a purchase into four payments feels free, but it makes it easy to overspend, and missed payments can bring fees. Treat it like debt, because it is.","Buy now, pay later is best treated as...",["Free money","Debt","A discount"],1],
+["Compound interest","Compound interest means you earn returns on your returns. The rule of 72: divide 72 by your yearly return to see how many years it takes to double. At 8%, money doubles in about 9 years.","At 6% a year, about how long until money doubles?",["6 years","12 years","20 years"],1],
+["Inflation","Inflation means prices rise over time, so cash sitting still loses buying power. That's why long-term savings should earn something, in a high-yield savings account or investments.","What does inflation do to cash under your mattress?",["Makes it grow","Shrinks what it can buy","Nothing"],1],
+["High-yield savings","High-yield savings accounts, often at online banks, pay much more interest than a regular savings account. Look for FDIC insurance, which protects deposits up to $250,000 per bank.","What protects money in a bank savings account?",["FDIC insurance","The stock market","Your credit score"],0],
+["What a stock is","A stock is a small piece of ownership in a company. If the company grows, the stock can rise; if it struggles, the stock can fall, sometimes a lot. Single stocks are risky on their own.","Owning a stock means you own...",["A loan to the company","A piece of the company","A company product"],1],
+["What a bond is","A bond is a loan you make to a government or company. They pay you interest and return your money later. Bonds usually move less than stocks, which is why people mix them in.","A bond is...",["Ownership in a company","A loan you make","A savings account"],1],
+["Index funds","An index fund buys every company in a list, like the S&P 500, so you own a slice of hundreds of companies at once. It's one of the simplest ways to invest for the long term.","An S&P 500 index fund holds...",["One company","About 500 large US companies","Only tech companies"],1],
+["ETFs vs. mutual funds","Both hold a basket of investments. ETFs trade during the day like a stock; mutual funds trade once a day. Many index funds come in both versions.","How often do ETFs trade?",["Once a year","Throughout the day","Once a day only"],1],
+["Expense ratios","An expense ratio is the yearly fee a fund charges, as a percentage of what you invest. Broad index funds often charge under 0.1%. A 1% fee looks small but costs a lot over decades.","Which fee is cheaper?",["0.05%","1%","They're the same"],0],
+["Diversification","Diversification means not putting everything in one investment. When one thing drops, others may hold up. In the practice portfolio, compare how the single stock swings versus the total market fund.","Diversification mainly helps you...",["Get rich quick","Lower the risk of one bad pick","Avoid all losses"],1],
+["Dollar-cost averaging","Investing the same amount on a schedule, like $25 every payday, no matter what the market does. You buy more shares when prices are low and fewer when high, and you never have to time the market.","Dollar-cost averaging means...",["Investing a set amount on a schedule","Buying only when prices drop","Selling when prices rise"],0],
+["Don't panic sell","Markets drop sometimes, even 20% or more. People who sell in a panic lock in their losses. Long-term investors usually do best by holding, and money you'll need within a few years shouldn't be in stocks.","Money you need in one year should be...",["In stocks","In savings","In a single stock"],1],
+["Roth IRA","A Roth IRA is a retirement account where your money grows and comes out tax-free in retirement. If you have earned income from a job, you can contribute, up to the yearly limit or your earnings, whichever is less. Minors can use a custodial Roth IRA with a parent.","Who can contribute to a Roth IRA?",["Anyone with earned income","Only people over 21","Only people with a 401(k)"],0],
+["Student loans","Federal subsidized loans don't charge interest while you're in school at least half-time; unsubsidized loans do from day one. Borrow only what you need, and take free money like grants and scholarships first.","Which loan doesn't grow interest while you're in school?",["Unsubsidized","Subsidized","Private"],1],
+["Money scams","If someone online offers to flip your money, sends you a check to deposit and asks you to send some back, or offers a job that needs your bank login, it's a scam. Real jobs never ask for that.","A stranger sends you a check and asks you to send part back. It's...",["A great deal","A scam","A normal job task"],1],
+["Opportunity cost","Every dollar you spend is a dollar you can't save or invest. $5 a day on drinks is about $1,800 a year. That doesn't mean never buy it, just know what it really costs.","About how much is $5 a day over a year?",["$180","$1,800","$500"],1]
+];
+
+const FUNDS=[
+ {s:'TOTAL',n:'Total US Market Fund',mu:.0004,v:.010},
+ {s:'SP500',n:'S&P 500 Index Fund',mu:.00042,v:.011},
+ {s:'INTL',n:'International Fund',mu:.0003,v:.011},
+ {s:'BOND',n:'Bond Fund',mu:.00012,v:.003},
+ {s:'TECH',n:'Tech Growth Fund',mu:.0006,v:.019},
+ {s:'MEGA',n:'Single stock: MegaCorp',mu:.0005,v:.028}
+];
+const PRICES={};
+const series=(f,upTo)=>{let a=PRICES[f.s];if(a&&a.length>upTo)return a;a=[100];let seed=[...f.s].reduce((x,c)=>x*31+c.charCodeAt(0),7)%2147483647||1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;for(let i=1;i<=upTo+1;i++){const z=(rnd()+rnd()+rnd()+rnd()-2)*1.73;a.push(Math.max(1,a[i-1]*(1+f.mu+f.v*z)))}PRICES[f.s]=a;return a};
+const price=(f,d)=>series(f,Math.max(0,d))[Math.max(0,d)];
+const TD=()=>dnum(today());
+
+const BR=[[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]];
+const fedTax=t=>{let tax=0,prev=0;for(const[cap,r]of BR){if(t<=prev)break;tax+=(Math.min(t,cap)-prev)*r;prev=cap}return tax};
+const pay=j=>{const per=+j.freq||26,annual=j.rate*j.hours*52,g=annual/per,fed=fedTax(Math.max(0,annual-16100))/per,ss=g*.062,med=g*.0145,st=g*(j.state||0)/100;return{g,fed,ss,med,st,net:g-fed-ss-med-st,per}};
+
+const sample=()=>{
+  const S={job:{rate:15,hours:14,freq:26,state:1.4},inc:[],exp:[],goals:[],save:25,done:{},port:{cash:6000,hold:{},basis:{}},days:{},sample:true};
+  const p=pay(S.job);
+  [-40,-26,-12].forEach(d=>S.inc.push({id:uid(),date:shift(d),amt:r2(p.net),type:'pay',src:'ShopRite'}));
+  S.inc.push({id:uid(),date:shift(-17),amt:60,type:'side',src:'Tutoring'},{id:uid(),date:shift(-4),amt:45,type:'side',src:'Babysitting'});
+  const e=(d,amt,cat,note,split,who)=>{const x={id:uid(),date:shift(d),amt,cat,note,split:split||1,owed:[]};if(split>1)x.owed=who.map(n=>({n,a:r2(amt/split),paid:false}));S.exp.push(x)};
+  e(-20,30,'Gas & rides','Gas');e(-18,12.4,'Food','Chipotle');e(-16,5.99,'Subscriptions','Spotify Student');e(-14,36,'Going out','Movie night',3,['Jay','Sam']);
+  e(-11,24.5,'Shopping','Hoodie on sale');e(-9,8.75,'Food','Wawa');e(-7,30,'Gas & rides','Gas');e(-6,18,'School','Calculator batteries + notebooks');
+  e(-4,42,'Food','Pizza for the group',4,['Maya','Jay','Chris']);e(-3,9.99,'Subscriptions','Phone game');e(-2,14.2,'Food','Chick-fil-A');e(-1,7.5,'Going out','Bowling shoes');e(0,6.25,'Food','Bubble tea');
+  S.exp.find(x=>x.note==='Movie night').owed[0].paid=true;
+  S.goals.push({id:uid(),name:'First car',target:3000,saved:1240},{id:uid(),name:'Spring break',target:600,saved:180},{id:uid(),name:'First $1,000 invested',target:1000,saved:400});
+  const td=TD();[['SP500',2500,-60],['TECH',1000,-45],['MEGA',500,-30]].forEach(([s,amt,d])=>{const f=FUNDS.find(x=>x.s===s);S.port.hold[s]=amt/price(f,td+d);S.port.basis[s]=amt});
+  S.port.cash=10000-4000;
+  for(let i=0;i<6;i++)S.days[shift(-i)]=true;
+  const ld=TD();[1,2,3,4,5].forEach(k=>S.done[(ld-k+L.length*100)%L.length]=true);
+  return S;
+};
+
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.job)S=sample();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const undo=[];const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>25)undo.shift()};
+let tt;const toast=(m,u=true)=>{$('toastMsg').textContent=m;$('undoBtn').hidden=!u;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)};
+const mark=()=>{S.days[today()]=true};
+
+const share=x=>x.amt/(x.split||1);
+const thisMonth=s=>s.slice(0,7)===today().slice(0,7);
+
+const budget=()=>{
+  const p=pay(S.job),wkNet=p.net*p.per/52;
+  const cut=shift(-28);const side=S.inc.filter(i=>i.type==='side'&&i.date>=cut).reduce((a,i)=>a+i.amt,0)/4;
+  const total=Math.max(0,wkNet+side-(+S.save||0));
+  const spent=S.exp.filter(x=>x.date>=weekStart()&&x.date<=today()).reduce((a,x)=>a+share(x),0);
+  return{total,spent,left:total-spent,wkNet,side};
+};
+const streak=()=>{let n=0;for(let i=0;;i++){if(S.days[shift(-i)])n++;else if(i>0)break;else continue;if(i>400)break}return n};
+
+let lessonView=null;
+const lessonHTML=(idx,box)=>{
+  const l=L[idx],isToday=idx===TD()%L.length,done=S.done[idx];
+  return `<span class="tag">${isToday?'Today\'s 2-minute lesson':'Lesson '+(idx+1)+' of '+L.length}${done?' · done ✓':''}</span><h2 style="margin-top:6px">${esc(l[0])}</h2><p>${esc(l[1])}</p><h3>${esc(l[2])}</h3><div class="opts">${l[3].map((o,k)=>`<button class="opt" data-q="${box}" data-l="${idx}" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb-${box}"></div>`;
+};
+
+const coachNotes=()=>{
+  const out=[],b=budget();
+  const m=S.exp.filter(x=>thisMonth(x.date)),mt=m.reduce((a,x)=>a+share(x),0);
+  const by={};m.forEach(x=>by[x.cat]=(by[x.cat]||0)+share(x));
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&mt)out.push(['--spend',`${top[0]} is ${Math.round(top[1]/mt*100)}% of your spending`,`${fmt(top[1])} so far this month. Cutting it by a quarter frees up about ${fmt0(top[1]*.25)} a month.`]);
+  if(b.left<0)out.push(['--earn','You\'re over this week',`You've spent ${fmt(-b.left)} more than your safe amount. Next week's number will be easier to hit if you skip one going-out plan.`]);
+  else if(b.total)out.push(['--spend',`${fmt0(b.left)} left for the week`,`You've used ${Math.round(b.spent/b.total*100)}% of this week's safe amount.`]);
+  const subs=S.exp.filter(x=>x.cat==='Subscriptions'&&x.date>=shift(-31)).reduce((a,x)=>a+share(x),0);
+  if(subs)out.push(['--spend','Subscriptions',`${fmt(subs)} in the last month is about ${fmt0(subs*12)} a year. Still using all of them?`]);
+  const yr=today().slice(0,4),side=S.inc.filter(i=>i.type==='side'&&i.date.startsWith(yr)).reduce((a,i)=>a+i.amt,0);
+  if(side>=300)out.push(['--earn',side>=400?'Side money is now taxable':'Close to the $400 line',`You've logged ${fmt(side)} in side money this year. Self-employment tax applies once you net $400; setting aside about 15% covers it.`]);
+  const owed=S.exp.flatMap(x=>x.owed||[]).filter(o=>!o.paid).reduce((a,o)=>a+o.a,0);
+  if(owed)out.push(['--grow','Friends owe you '+fmt(owed),'Send a reminder. That money counts toward your goals once it\'s back.']);
+  const g=S.goals.find(g=>g.saved<g.target);
+  if(g&&S.save){const wk=Math.ceil((g.target-g.saved)/S.save);out.push(['--grow',`${g.name}: about ${wk} weeks to go`,`Saving ${fmt0(S.save)} a week gets you there around ${new Date(Date.now()+wk*6048e5).toLocaleDateString('en-US',{month:'long',year:'numeric'})}.`])}
+  return out.slice(0,4);
+};
+
+const spark=(f)=>{const d=TD(),pts=[];for(let i=29;i>=0;i--)pts.push(price(f,d-i));const mn=Math.min(...pts),mx=Math.max(...pts);const up=pts[29]>=pts[0];return `<svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(${up?'--grow':'--earn'})" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map((p,i)=>(i/29*100).toFixed(1)+','+(33-(p-mn)/((mx-mn)||1)*30).toFixed(1)).join(' ')}"/></svg>`};
+
+const render=()=>{
+  const b=budget(),t=today();
+  $('streak').innerHTML=`<b>${streak()}-day</b> streak`;
+  // today
+  $('safe').textContent=fmt0(Math.max(0,b.left));
+  $('safeM').style.width=Math.min(100,b.total?b.spent/b.total*100:0)+'%';
+  $('safeA').textContent=`Spent ${fmt(b.spent)} since Monday`;
+  $('safeB').textContent=b.left<0?`Over by ${fmt(-b.left)}`:`of ${fmt0(b.total)} this week`;
+  const ti=TD()%L.length;$('todayLesson').innerHTML=lessonHTML(ti,'t');
+  const mIn=S.inc.filter(i=>thisMonth(i.date)).reduce((a,i)=>a+i.amt,0),mOut=S.exp.filter(x=>thisMonth(x.date)).reduce((a,x)=>a+share(x),0);
+  const pv=pfValue();
+  $('todayStats').innerHTML=[['Money in this month',fmt0(mIn),'--earn'],['Spent this month',fmt0(mOut),'--spend'],['Kept this month',fmt0(mIn-mOut),mIn-mOut<0?'--earn':'--grow'],['Practice portfolio',fmt0(pv.total),'--grow']].map(s=>`<div class="card stat" style="border-top:5px solid var(${s[2]})"><span>${s[0]}</span><div class="fig">${s[1]}</div></div>`).join('');
+  $('todayGoals').innerHTML=goalsHTML(false);
+  $('coach').innerHTML=coachNotes().map(n=>`<div class="note" style="--c:var(${n[0]})"><b>${esc(n[1])}</b>${esc(n[2])}</div>`).join('')||'<p class="empty">Log a few days of spending and notes show up here.</p>';
+  // earn
+  const p=pay(S.job);
+  $('payK').textContent=`Your ${p.per==52?'weekly':'every-2-weeks'} paycheck`;
+  $('payNet').textContent=fmt(p.net);
+  $('payGross').textContent=`${fmt(p.g)} earned before taxes`;
+  $('payKeep').textContent=p.g?`you keep ${Math.round(p.net/p.g*100)}%`:'';
+  const parts=[['Take-home',p.net,'--grow'],['Federal income tax',p.fed,'--earn'],['Social Security (6.2%)',p.ss,'--spend'],['Medicare (1.45%)',p.med,'--ink'],['State income tax',p.st,'--muted']];
+  $('stub').innerHTML=parts.filter(x=>x[1]>0.005).map(x=>`<i style="width:${x[1]/(p.g||1)*100}%;background:var(${x[2]})" title="${x[0]}"></i>`).join('');
+  $('legend').innerHTML=parts.map(x=>`<div><s style="background:var(${x[2]})"></s><span>${x[0]}</span><span class="num" style="font-size:15px">${fmt(x[1])}</span></div>`).join('');
+  ['jRate','jHours','jState'].forEach((id,k)=>{if(document.activeElement!==$(id))$(id).value=[S.job.rate,S.job.hours,S.job.state][k]});$('jFreq').value=S.job.freq;
+  const inc=[...S.inc].sort((a,b)=>a.date<b.date?1:-1);
+  const yr=t.slice(0,4),side=S.inc.filter(i=>i.type==='side'&&i.date.startsWith(yr)).reduce((a,i)=>a+i.amt,0);
+  $('incSum').textContent=`${fmt(mIn)} this month · ${fmt(side)} side money this year`;
+  $('incList').innerHTML=inc.length?inc.slice(0,12).map(i=>`<div class="row"><div><div class="nm">${esc(i.src||(i.type==='pay'?'Paycheck':'Side money'))}</div><div class="meta">${i.type==='pay'?'Paycheck':'Side money'} · ${new Date(i.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div></div><div class="num pos">+${fmt(i.amt)}</div><button class="x" data-dinc="${i.id}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">No income logged yet.</p>';
+  $('sideWarn').innerHTML=side>=400?`<p class="hint" style="color:var(--earn);font-weight:600;margin-top:12px">Your side money this year is past $400, so self-employment tax (about 15.3% of your net) applies. Keep some set aside for April.</p>`:'';
+  // spend
+  const m=S.exp.filter(x=>thisMonth(x.date)),by={};m.forEach(x=>by[x.cat]=(by[x.cat]||0)+share(x));
+  const mx=Math.max(1,...Object.values(by));
+  $('monthSum').textContent=`${fmt(mOut)} your share across ${m.length} purchase${m.length===1?'':'s'}`;
+  $('catBars').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span class="num" style="font-size:15px">${fmt(v)}</span></div>`).join(''):'<p class="empty">Nothing yet this month.</p>';
+  const ow=S.exp.flatMap(x=>(x.owed||[]).map((o,k)=>({...o,x,k}))).filter(o=>!o.paid);
+  $('owed').innerHTML=ow.length?`<div class="list">${ow.map(o=>`<div class="row"><div><div class="nm">${esc(o.n)}</div><div class="meta">${esc(o.x.note||o.x.cat)}</div></div><div class="num">${fmt(o.a)}</div><button class="btn ghost sm" data-paid="${o.x.id}:${o.k}">Paid</button></div>`).join('')}</div>`:'<p class="empty">Nobody owes you right now.</p>';
+  const ex=[...S.exp].sort((a,b)=>a.date<b.date?1:-1);
+  $('expList').innerHTML=ex.length?ex.slice(0,20).map(x=>`<div class="row"><div><div class="nm">${esc(x.note||x.cat)}</div><div class="meta">${esc(x.cat)} · ${new Date(x.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}${x.split>1?` · split ${x.split} ways, total ${fmt(x.amt)}`:''}</div></div><div class="num">${fmt(share(x))}</div><button class="x" data-dexp="${x.id}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">No spending logged yet. Use the box on Today or the form above.</p>';
+  if(document.activeElement!==$('wSave'))$('wSave').value=S.save;
+  // grow
+  $('growLesson').innerHTML=lessonHTML(lessonView??ti,'g');
+  $('goals').innerHTML=goalsHTML(true);
+  $('pfVal').textContent=fmt(pv.total);
+  $('pfGain').textContent=`${pv.total-10000>=0?'Up':'Down'} ${fmt(Math.abs(pv.total-10000))} from $10,000`;
+  $('pfCash').textContent=`${fmt(S.port.cash)} cash to invest`;
+  const td=TD();
+  $('funds').innerHTML=FUNDS.map(f=>{const pr=price(f,td),ch=(pr/price(f,td-30)-1)*100,sh=S.port.hold[f.s]||0,val=sh*pr,basis=S.port.basis[f.s]||0;return `<div class="fund"><div><div class="nm" style="font-weight:600">${f.n}</div><div class="meta" style="font-size:13px;color:var(--muted)">${fmt(pr)} · <span class="${ch>=0?'pos':'neg'}">${ch>=0?'+':''}${ch.toFixed(1)}% in 30 days</span>${sh?` · you own ${fmt(val)} <span class="${val>=basis?'pos':'neg'}">(${val>=basis?'+':''}${fmt(val-basis)})</span>`:''}</div></div>${spark(f)}<div></div><div class="acts"><input type="number" min="1" step="1" placeholder="$ amount" id="amt-${f.s}" aria-label="Dollar amount for ${f.n}"><button class="btn sm" data-buy="${f.s}">Buy</button>${sh?`<button class="btn ghost sm" data-sell="${f.s}">Sell</button><button class="btn ghost sm" data-sellall="${f.s}">Sell all</button>`:''}</div></div>`}).join('');
+  const dn=Object.keys(S.done).length;
+  $('libSum').textContent=`${dn} of ${L.length} done. A new one unlocks every day; past ones stay open.`;
+  $('lib').innerHTML=L.map((l,k)=>`<button data-open="${k}" class="${S.done[k]?'done':''} ${k===ti?'today':''}">${esc(l[0])}</button>`).join('');
+  // categories
+  if(!$('qCat').options.length){const o=CATS.map(c=>`<option>${c}</option>`).join('');$('qCat').innerHTML=o;$('eCat').innerHTML=o}
+  $('sampLine').innerHTML=S.sample?'You\'re looking at sample data so you can see how everything works. <button class="btn ghost sm" id="clr">Clear it and start fresh</button>':'';
+  if(S.sample)$('clr').onclick=()=>{snap();S={job:{rate:15,hours:10,freq:26,state:0},inc:[],exp:[],goals:[],save:20,done:{},port:{cash:10000,hold:{},basis:{}},days:{},sample:false};save();render();toast('Sample data cleared')};
+};
+
+const pfValue=()=>{const td=TD();let inv=0;FUNDS.forEach(f=>inv+=(S.port.hold[f.s]||0)*price(f,td));return{inv,total:inv+S.port.cash}};
+const goalsHTML=full=>S.goals.length?S.goals.map(g=>`<div class="goal"><div class="gt"><span>${esc(g.name)}</span><span class="num" style="font-size:15px">${fmt0(g.saved)} / ${fmt0(g.target)}</span></div><div class="t"><i style="width:${Math.min(100,g.saved/g.target*100)}%"></i></div>${full?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-gadd="${g.id}:10">+$10</button><button class="btn ghost sm" data-gadd="${g.id}:25">+$25</button><button class="btn ghost sm" data-gadd="${g.id}:100">+$100</button><button class="x" data-gdel="${g.id}" aria-label="Delete goal">×</button></div>`:''}</div>`).join(''):'<p class="empty">No goals yet. Add one in Grow.</p>';
+
+// tabs
+const show=v=>{document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['today','earn','spend','grow'].forEach(x=>$('v-'+x).hidden=x!==v);if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+const h=location.hash.slice(1);
+
+// forms
+$('iDate').value=today();$('eDate').value=today();
+const addExp=(amt,cat,note,date,split,who)=>{snap();const x={id:uid(),date,amt:r2(amt),cat,note,split:Math.max(1,split|0),owed:[]};if(x.split>1){const names=who.split(',').map(s=>s.trim()).filter(Boolean);const n=Math.max(names.length,x.split-1);for(let i=0;i<n;i++)x.owed.push({n:names[i]||'Friend '+(i+1),a:r2(amt/x.split),paid:false})}S.exp.push(x);mark();save();render()};
+$('qForm').onsubmit=e=>{e.preventDefault();addExp(+$('qAmt').value,$('qCat').value,'',today(),1,'');$('qAmt').value='';toast('Logged. '+fmt0(Math.max(0,budget().left))+' left this week')};
+$('expForm').onsubmit=e=>{e.preventDefault();addExp(+$('eAmt').value,$('eCat').value,$('eNote').value.trim(),$('eDate').value,+$('eSplit').value||1,$('eWho').value);['eAmt','eNote','eWho'].forEach(i=>$(i).value='');$('eSplit').value=1;toast('Spending added')};
+$('incForm').onsubmit=e=>{e.preventDefault();snap();S.inc.push({id:uid(),date:$('iDate').value,amt:r2(+$('iAmt').value),type:$('iType').value,src:$('iSrc').value.trim()});mark();save();$('iAmt').value='';$('iSrc').value='';render();toast('Income added')};
+$('jobForm').oninput=()=>{S.job={rate:+$('jRate').value||0,hours:+$('jHours').value||0,freq:+$('jFreq').value,state:+$('jState').value||0};save();render()};
+$('wSave').oninput=()=>{S.save=Math.max(0,+$('wSave').value||0);save();render()};
+$('goalForm').onsubmit=e=>{e.preventDefault();snap();S.goals.push({id:uid(),name:$('gName').value.trim(),target:+$('gTarget').value,saved:0});save();$('gName').value='';$('gTarget').value='';render();toast('Goal added')};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.q){const l=L[+d.l],k=+d.k,box=d.q;const ok=k===l[4];b.closest('.opts').querySelectorAll('.opt').forEach((o,i)=>{o.disabled=true;if(i===l[4])o.classList.add('right');else if(i===k)o.classList.add('wrong')});if(ok){S.done[+d.l]=true;mark();save()}const fb=$('fb-'+box);fb.textContent=ok?'Correct. Lesson done.':'Not quite. The right answer is highlighted.';fb.style.color=ok?'var(--grow)':'var(--earn)';$('streak').innerHTML=`<b>${streak()}-day</b> streak`;return}
+  if(d.open){lessonView=+d.open;render();$('growLesson').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(d.dexp){snap();S.exp=S.exp.filter(x=>x.id!==d.dexp);save();render();toast('Deleted')}
+  if(d.dinc){snap();S.inc=S.inc.filter(x=>x.id!==d.dinc);save();render();toast('Deleted')}
+  if(d.paid){const[id,k]=d.paid.split(':');snap();S.exp.find(x=>x.id===id).owed[+k].paid=true;save();render();toast('Marked as paid')}
+  if(d.gadd){const[id,a]=d.gadd.split(':');snap();const g=S.goals.find(x=>x.id===id);g.saved+= +a;mark();save();render();toast(`${g.name}: ${fmt0(g.saved)} saved`)}
+  if(d.gdel){snap();S.goals=S.goals.filter(x=>x.id!==d.gdel);save();render();toast('Goal deleted')}
+  if(d.buy||d.sell||d.sellall){const s=d.buy||d.sell||d.sellall,f=FUNDS.find(x=>x.s===s),pr=price(f,TD()),have=(S.port.hold[s]||0)*pr;let amt=d.sellall?have:+($('amt-'+s).value||0);
+    if(!amt||amt<=0){toast('Enter a dollar amount first',false);return}
+    if(d.buy){if(amt>S.port.cash){toast('Not enough practice cash',false);return}snap();S.port.cash-=amt;S.port.hold[s]=(S.port.hold[s]||0)+amt/pr;S.port.basis[s]=(S.port.basis[s]||0)+amt;toast(`Bought ${fmt(amt)} of ${f.n}`)}
+    else{amt=Math.min(amt,have);snap();const frac=amt/have;S.port.basis[s]=(S.port.basis[s]||0)*(1-frac);S.port.hold[s]-=amt/pr;if(S.port.hold[s]<1e-9){delete S.port.hold[s];delete S.port.basis[s]}S.port.cash+=amt;toast(`Sold ${fmt(amt)} of ${f.n}`)}
+    mark();save();render()}
+});
+$('undoBtn').onclick=()=>{if(!undo.length)return;S=JSON.parse(undo.pop());save();render();$('toast').classList.remove('on')};
+$('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Backup copied. Paste it somewhere safe.',false)}catch(e){$('bkIn').value=JSON.stringify(S);$('bkIn').select();toast('Copy the text in the box',false)}};
+$('bkRestore').onclick=()=>{try{const d=JSON.parse($('bkIn').value);if(!d.job)throw 0;snap();S=d;save();render();$('bkIn').value='';toast('Backup restored')}catch(e){toast('That backup could not be read',false)}};
+
+render();
+if(['earn','spend','grow'].includes(h))show(h);
+}
+</script>
+</body>
+</html>
